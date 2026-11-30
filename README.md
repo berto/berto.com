@@ -10,6 +10,7 @@
 
 
 Writing.
+- [Our Analog, or Statistical, Future](/stats)
 - [Memes](/memes)
 - [Tyler Durden](/tyler-durden/index.md)
 - [Contracts](/contracts/index.md) 
