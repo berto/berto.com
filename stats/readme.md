@@ -96,10 +96,48 @@ But the Statistification of software hasn't started with Generative AI. It has b
 You can see this shift just by looking at an app’s interface. I’ve marked features that <strong style="color: #15803d;">Execute</strong> in green, the ones that <strong style="color: #b45309;">Estimate</strong> in orange, and features that <strong style="color: #b91c1c;">Generate</strong> in red.
 </p>
 
-| Low | Medium | High |
-| --- | ------ | ---- |
-| ![UI-low.jpeg](UI-low.jpeg) | ![UI-mid.jpeg](UI-mid.jpeg) | ![UI-high.jpeg](UI-high.jpeg) |
-| In Apple Numbers, much of the interface is for working directly with cells and formulas. Generative tools sit behind smaller controls. | Google Search devotes much of this screen to ranked links and ads. | ChatGPT puts generation at the center of the screen. The sidebar still lets me open threads, and search helps me find ones I can’t see. |
+<style>
+  .feature-heatmap figure {
+    margin: 0 0 16px;
+  }
+
+  .feature-heatmap img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .feature-heatmap figcaption {
+    margin-top: 6px;
+    text-align: left;
+  }
+</style>
+
+<div class="feature-heatmap">
+  <figure>
+    <img src="UI-low.jpeg" alt="Apple Numbers interface with execution features highlighted in green">
+    <figcaption>
+      <strong>Low — Apple Numbers.</strong>
+      Most of the interface is for working directly with cells and formulas.
+    </figcaption>
+  </figure>
+
+  <figure>
+    <img src="UI-mid.jpeg" alt="Google Search interface with estimation features highlighted in orange">
+    <figcaption>
+      <strong>Medium — Google Search.</strong>
+      Much of the screen is devoted to ranked links and ads.
+    </figcaption>
+  </figure>
+
+  <figure>
+    <img src="UI-high.jpeg" alt="ChatGPT interface with generative features highlighted in red">
+    <figcaption>
+      <strong>High — ChatGPT.</strong>
+      Generation sits at the center of the screen. The sidebar lets you open previous chats.
+    </figcaption>
+  </figure>
+</div>
 
 ### Features that should evolve
 
