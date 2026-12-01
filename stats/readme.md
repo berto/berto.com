@@ -27,13 +27,6 @@ First, I will establish a basic classification for features along an **Axis of S
   }
 </style>
 <table class="statistification-axis">
-  <thead>
-    <tr>
-      <th scope="col">Low</th>
-      <th scope="col">Medium</th>
-      <th scope="col">High</th>
-    </tr>
-  </thead>
   <tbody>
     <tr>
       <td><strong>Low: Execute a specific task</strong></td>
