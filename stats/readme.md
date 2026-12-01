@@ -99,7 +99,7 @@ You can see this shift just by looking at the interface of common applications. 
   .heatmap-example {
     width: min(100%, 600px);
     margin: 0 auto 24px;
-    text-align: center;
+    text-align: left;
   }
 
   .markdown-body .heatmap-example p {
