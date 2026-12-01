@@ -2,91 +2,83 @@ Nov 30th, 2026
 
 # Our analog, statistical, future
 
-This text proposes to solve 2 things that appear unrelated on the surface:
-1. write a new thesis for investment;
-2. answer if we are destined to ear Rolling Stones covers on restaurants.
+This essay has two jobs that seem unrelated:
+1. Make a case for where to invest in software.
+2. Ask whether we’re destined to hear Rolling Stones covers in restaurants.
 
 # Software is becoming statistical (bet on it!)
 
-I expect familiar features to be replaced by versions that use increasingly advanced statistical models. These will execute operations that can decide better between more choices, using more training. It will cover everything, from the search box to the plus sign in Excel. I call this the statistification of software.
+What should Excel do with `$20 + €20`? If I’m working in dollars and one euro is worth $1.0915 on the date that matters, the answer is $41.83. The hard part is working out which currency I want and which day’s rate to use. The addition is easy.
 
-### Classifying features allong the _Axis of Increasing Statistification_
+I expect most familiar software features, from the search box to the plus sign in Excel, to give way to versions that use statistical models to make more choices on my behalf. I call this the **statistification of software**.
 
-If software is becoming more statistical, than it means that there are more or less statistical features. Here is a super simple classification in three buckets. The first one uses no statistics at all, just basic algebra. The second bucket is made of classic and modern statistics, that make sense of increasingly large sets of data; Here, stats explain data and highlight patterns that are useful for software: clustered lookalikes can power recommendations, similarity vectors of words can power search ranking, etc. The last bucket is high-order statistical modelling, using LLMs and other advanced AI.
+### Classifying features along the _Axis of Increasing Statistification_
+
+**The axis is defined by what the software decides.** At the low end, I specify the operation. In the middle, I leave the software to judge which items fit, which ones belong together, or what’s likely to happen next. At the high end, I also leave it to work out which parts matter, how they relate, and what to make from them.
+
+Statistics do useful work at every step from the middle onward. A search engine estimates which pages are relevant. A matching tool works out whether two spellings refer to the same company. A forecast learns from past sales to estimate next month’s demand. At the high end, a model can use patterns learned across many domains to decide which details from a whole email thread belong in a reply and how to say it. The model doing that work can improve as it gets more training data. For LLMs, scaling the model and the training data together has produced better results than spending the same compute on a larger model trained on fewer tokens. [Chinchilla scaling study](https://proceedings.neurips.cc/paper_files/paper/2022/hash/c1e2faff6f588870935f114ebe04a3e5-Abstract.html)
 
 | Low | Medium | High |
 | :-- | :----- | :--- |
-| **Execute task**.                     | **Estimate the best choice**.                                          | **Generate what I need from the relevant parts**. |
-| Compile code, Run program, Open file. | Search an index of webpages or files, Rank list, Match strings, Cluster data, Forecast values. |  Write essay, draw image, code application.       |
+| **Execute a specified task** | **Select or estimate what fits** | **Synthesize a result from the relevant parts** |
+| Compile code, run a program, open a file. | Rank search results, match similar strings, cluster photos, forecast sales. | Draft a reply from an email thread, combine expressions from several photos, write code from the surrounding context. |
 
-### Evidence of feature hill climbing
+### How familiar features have evolved
 
-There are lots of examples of features becoming smarter, which means using more advanced methods of stats that crunch more data.
+A familiar task can stay in the same part of an app while the software takes on more of the work.
 
 | Example | v1 (Low) | v2 (Medium) | v3 (High) |
 | ------- | -------- | ----------- | --------- |
-| **Gmail: Reply to an email** | Type a manual reply. | The original Smart Reply picked likely replies from a set prepared in advance. | Contextual Smart Replies drafts a detailed response using the whole thread. |
+| **Gmail: Reply to an email** | Insert a saved reply I chose. | The original Smart Reply picked likely replies from a set prepared in advance. | Contextual Smart Replies draft a detailed response using the whole thread. |
 | **Visual Studio: Code completion** | List the methods valid for this object’s type. | IntelliCode moves the most likely methods to the top using the surrounding code. | GitHub Copilot proposes whole lines or a multiline implementation. |
-| **Google Pixel: Get the group photo** | Open the frame I picked. | Top Shot recommends a frame from the sequence. | Best Take combines expressions from different frames into one photo, even when someone blinked in every original. |
-| **Search industry** | Original Yahoo Directory by category. Editors chose the links and categories in advance. | Google Search ranks pages using signals including links.| Google Search’s AI Mode combines findings across searches. |
+| **Google Pixel: Get the group photo** | Open the frame I picked. | Top Shot recommends a frame from the sequence. | Best Take combines expressions from different frames into one photo when different people blinked in different frames. |
+| **Search industry** | Browse the original Yahoo Directory. Editors chose the links and categories in advance. | Google Search ranks pages using signals including links. | Google Search’s AI Mode combines findings across searches. |
 
-The argument I am making is that almost all features can become better with advanced statistics.
+When I want one specific file, opening it does the job. When the answer is spread across five files, even a perfect ranking leaves me to read them and put the answer together. As generative tools make documents cheaper to produce, each new version gives me another thing to find and more ways to compare or combine what’s already there.
 
-### Feature Heatmap  
+### What each interface asks the user to do
 
-We can also determine how evolved an application is by how much of it is already Generative, ie, of high-order statistics. On the following table, 🟩 represents low stats features, 🟧 mid, and 🟥 means high-stats (Generative) features. 
+The heatmap shows where these three kinds of features appear in an interface. 🟩 means execution, 🟧 means selection or estimation, and 🟥 means synthesis.
 
-| Low  | Medium  | High  | 
+| Low | Medium | High |
 | --- | ------ | ---- |
 | ![UI-low.jpeg](UI-low.jpeg) | ![UI-mid.jpeg](UI-mid.jpeg) | ![UI-high.jpeg](UI-high.jpeg) |
-| Apple Numbers has mostly Execution-based features, with new Generative features hidden behind small buttons on the interface. | Google is the ultimate statistical company, and it doesn't disappoint. Most of the interface is dedicated to search and ads, all powered by medium-order stats. | ChatGPT's main section of the interface is dedicated to Generative AI, including (i think) the 3 suggestions on the main panel. However, it still has some more mechanical features like the list of threads sorted by date on the left side, and others that are powered by search or recommendations. |
+| In Apple Numbers, much of the interface is for working directly with cells and formulas. Generative tools sit behind smaller controls. | Google Search devotes much of this screen to ranked links and ads. | ChatGPT puts generation at the center of the screen. The sidebar still lets me open threads, and search helps me find ones I can’t see. |
 
 ### Features that should evolve
 
-To make the case that any feature can evolve, I selected some examples of features that currently have very low stats, they're pure Execution. And what better example than a maths formula. Here are a few examples:
+My stronger claim is that virtually any operation can benefit from a high-order statistical process once you look at what the user is trying to accomplish. Take addition. The arithmetic is exact. Deciding what the quantities represent, whether they can be added, and which result the user wants can be a much harder problem. The same applies to opening a file. Even when opening it is trivial, working out which of six drafts the user means by “the one we agreed to” may require reading the thread.
+
+Quantum mechanics is a reminder of how much a theory can explain by making precise statements about probabilities. It predicts the probabilities of measurement outcomes even when it can’t tell you the outcome of an individual measurement. That’s the analogy I have in mind. An exact operation can sit inside a process that has to make sense of uncertainty. [Quantum measurement basics](https://quantum.cloud.ibm.com/learning/en/courses/use-a-qc-today/quantum-mechanics-basics)
+
+A full expense report shows how much more of the job a spreadsheet could take on.
 
 | Example | v1 (Low) | v2 (Medium) | v3 (High) |
 | --- | --- | --- | --- |
-| **Excel — ADD()** | Add the numeric values in two currency-formatted cells. `20 + 20 = 40` is correct, but `$20 + €20 = $40` is not. | Recognize USD and EUR, then select the exchange rate that applies on the report date. | For `$20 + €20` in a USD report, show `$41.83` at an illustrative rate of 1.0915 USD per EUR. Show the calculation and the rate date as inferred by the column or best guess as today. |
+| **Excel — add expenses** | Sum the cells I selected. Currency formatting changes how numbers look. | Find the expenses that belong in this month’s report. | Build the reimbursement total from the receipts and company policy. Exclude personal expenses, convert currencies at the applicable rates, and show how the total was calculated. Flag any ambiguous rate dates before finalizing. |
 | **Meeting minutes** | Highlight the words that changed. | Bring edits that affect a board decision to the top. | Explain that changing “any two directors” to “any director” would allow one director to sign alone under the proposed wording. Show both passages. |
 | **Search** | Open the conversation I name. | Find the messages about a deadline. | Tell me which deadline we agreed, who accepted it, and which earlier date it superseded. Link each part to the message that establishes it. |
 
-Now, I made the case that any feature could be evolved. If ADD() can change, why can't anything else?
+### Hybrid features
 
-### Hybrid features solve current limitations
+Hybrid systems are useful for tasks with a clear answer. If I ask for the exact wording of the latest signed proposal, I want the model to fetch it and quote the clause. Retrieval-augmented generation, or RAG, gives the model the relevant document. The Model Context Protocol, or MCP, gives it a way to reach sources and call tools. In the Excel example, a calculator can do the arithmetic exactly once the model has worked out which rate to use.
 
-One key limitation of high-order stats is that some generative features are hard or too expensive to build. 
+But suppose I ask whether the supplier’s last email is an attempt to walk back the deal, and how I should reply without souring the relationship. The latest clause is one piece of evidence. Tone, bargaining position, the history between us, and how the supplier might react all matter. My bet is that, as more of the problem depends on human judgment, the strongest results will come from a more capable LLM doing the thinking itself. By a purer LLM, I mean one that can decide which parts of the situation matter and reason across them without a workflow spelling out every step. It can still pull up the contract. The model gets to decide why the contract matters and what to do with it.
 
-An example: I would love to train and use an LLM on my whole document base, to power generative features. That would be better, as all your documents would be part of the weights of the deep-neural net, and answers would be smarter. Currently, though, the market doesn't really offer custom training of LLMs for most cases. The solution companies created is to use an LLM with tools, like RAG, where you augment a Generative feature with Search on your docs. In practice, we're bypassing the limitation by creating a hybrid feature that is part High (LLM), part Mid (Search) statistical inference.
+### Investment opportunities
 
-Another similar example exists with MPCs. LLM can get context from MCPs and execute actions through MCPs too. An MCP is a low-order feature, a pure execution of an annotated API. Why? Because you can't practically download data from 3rd parties for training. It's not practical or economical to do that. 
-
-It's relevant to highlight that Pure LLMs aren't always better that LLM+RAG/LLM+Tools. At the current stage, RAG and Tools help LLMs know what parts of data are real vs. statistically inferred, and help immensely in compressing models with fewer parameters (3-8B). There is a spot for tools, as there is a place for deterministic computation. Ultimately, though, training all the data in LLMs makes models better are reasoning and brainstorming, which is high-order, and more valuable.
-
-### Investments opportunities 
-
-If this thesis is correct, then I recommend: 
-
-1. **Analyze software by the heat map of generative features**. The less useful generative features a software has, the easier it is to replace it with someting else (generated by AI no less). Corollary: even if a software has a single but superpowerful generative feature, then you don't really need an interface for it and you can use it inside some other tool; long term, that is less valuable than controlling eyeballs. Mapping this out helps you analyze the future-readiness of business.
-3. **Build of 1)**. Where features are absent and the heatmap too green, solve for that.
-4. **The world needs custom training on data**. If your customers generate data inside your product, you should be offering a generative feature trained with that customers data (and only their data). That wil provide value, and keep customers engaged and loyal. You can build them by Distillation, Pruning, and Fine-Tuning and with other tools.
-5. **Local models**. They are a corollary of the previous point. Local models are cheaper to run, and force you to complete on your domain, where you can compete better anyway. Local LLMs also offer customers more control and better cost.
-
+1. **Treat a green heatmap as a warning.** If the core of your app is a set of rules, forms, and buttons, I expect users will eventually be able to describe that behavior and get a working copy. Reliability will still matter to those users. It offers less protection as the behavior they rely on becomes easier to reproduce. I’d look for work the app can take over that customers still do by hand. In procurement, that means turning inconsistent quotes into a comparison someone can approve. I’d test it on twenty real sets of bids and measure time to a decision, including the time spent checking the AI’s work.
+2. **Look for an advantage in the customer’s data and workflow.** If customers already generate useful data inside your product, build features that make that data useful to them. That could mean retrieving the latest records or adapting the model to their conventions. A feature that can run inside someone else’s interface may still be a business. I’d ask who owns the workflow and what keeps customers coming back.
+3. **Consider local models where they earn their keep.** Running a model on the customer’s device can offer more control, lower latency for some tasks, or offline access. Whether it costs less depends on the workload and hardware.
 
 # What this means for the world
 
-I don't think this evolution is limited to plain software. 
+I don't think this evolution is limited to plain software.
 
-Music on Spotify is becoming "generative". And this is not an LLM phenomenon. The copying and editing of songs has happened for a while, with covers, samples and versions growing quite a bit. Humans seem to like new, but familiar tunes. Maybe it's because people don't really want to hear the original, low-fi and mono versions of Beatle songs. And should we need a new recording, or can an AI feature power that remaster? That sample? That cover?
+Covers, samples, and remasters were around long before LLMs. I like new versions of familiar tunes. A restaurant can play the original “Start Me Up.” A recommendation system can pick a bossa nova cover that already exists. The next step is a version made on the spot, quiet enough for dinner and still recognizably the Stones.
 
-The same goes for Films, and Games. 
-
-And I don't mean that they will all be generated away in a pro studio or some dudes basement and then distributed. Maybe users computers will be generating those versions on the fly. Maybe the NPCs and Bosses of GTA 7 will each of them be an LLM running locally on your device. 
-
-Artists are up in arms about it, and I think we will see where this lands.
+The same idea applies to films and games. A studio or some dude in his basement can make a new version and distribute it. Some of those changes could happen on users’ computers as they watch or play. Maybe the NPCs in GTA 7 will run on local models. Artists are already debating what this means for their work, and I think we’ll see where that lands.
 
 ### The analog world
 
-What I personally find more interesting is the nature of high-order statistics. 
-
-At some point, LLMs and deep neural networks will become some evolved that they will be like a real brain. In that regard, the more digitally advanced you make a feature, the more Analog it is. That is no surprise, given we are biological machines and yet consider ourselves outside the realm of statistics — we, we have a soul.
+So yes, I think we’ll keep hearing Stones covers in restaurants. The difference is that the version we hear might be made for that room, that crowd, and that moment. That’s what I mean by an analog future. Digital tools will increasingly do something we associate with people. They’ll adapt what they make to the situation they find themselves in.
