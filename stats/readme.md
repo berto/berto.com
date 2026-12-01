@@ -93,55 +93,32 @@ But the Statistification of software hasn't started with Generative AI. It has b
 
 #### Heatmaps 
 
-You can see this shift just by looking at an app’s interface. I’ve marked features that <strong style="color: #15803d;">Execute</strong> in green, the ones that <strong style="color: #b45309;">Estimate</strong> in orange, and features that <strong style="color: #b91c1c;">Generate</strong> in red.
+You can see this shift just by looking at the interface of common applications. In the following examples, I marked features that <strong style="color: #15803d;">Execute</strong> in green, the ones that <strong style="color: #b45309;">Estimate</strong> in orange, and features that <strong style="color: #b91c1c;">Generate</strong> in red.
 </p>
 
 <style>
-  .feature-heatmap {
-      width: 100%;
-      max-width: 600px;
-   }
-  .feature-heatmap figure {
-    margin: 0 0 16px;
-  }
-
-  .feature-heatmap img {
+  .heatmap-image {
     display: block;
     width: 100%;
+    max-width: 600px;
     height: auto;
-  }
-
-  .feature-heatmap figcaption {
-    margin-top: 6px;
-    text-align: left;
+    margin: 0 0 16px;
   }
 </style>
 
-<div class="feature-heatmap">
-  <figure>
-    <img src="UI-low.jpeg" alt="Apple Numbers interface with execution features highlighted in green">
-    <figcaption>
-      <strong>Low — Apple Numbers.</strong>
-      Most of the interface is for working directly with cells and formulas.
-    </figcaption>
-  </figure>
+In **Apple Numbers**, most of the interface is for working directly with cells and formulas. There are a few buttons that open up generative features, but they're pretty low priority as of today. We can say it's a low-stats app.  
 
-  <figure>
-    <img src="UI-mid.jpeg" alt="Google Search interface with estimation features highlighted in orange">
-    <figcaption>
-      <strong>Medium — Google Search.</strong>
-      Much of the screen is devoted to ranked links and ads.
-    </figcaption>
-  </figure>
+<img class="heatmap-image" src="UI-low.jpeg" alt="Apple Numbers interface with execution features highlighted in green">
 
-  <figure>
-    <img src="UI-high.jpeg" alt="ChatGPT interface with generative features highlighted in red">
-    <figcaption>
-      <strong>High — ChatGPT.</strong>
-      Generation sits at the center of the screen. The sidebar lets you open previous chats.
-    </figcaption>
-  </figure>
-</div>
+**Google Search** devotes much of the screen area to ranked links and ads. They now inserted a whole sections for generative AI answers. It's a mid-stats website.  
+
+<img class="heatmap-image" src="UI-mid.jpeg"
+     alt="Google Search interface with estimation features highlighted in orange">
+
+**ChatGPT** was the first viral AI app, and Generative features sit at the center of the screen. The sidebar still has some mid-stats and low-stats features, like simple listing of chats by recent changes.  
+
+<img class="heatmap-image" src="UI-high.jpeg"
+     alt="ChatGPT interface with generative features highlighted in red">
 
 ### Features that should evolve
 
