@@ -8,6 +8,8 @@ To make my case, I will start with the simplest example, a spreadsheet function 
 
 If we can rebuild the simple ADD function, I expect other familiar software features to have the same opportunity. And I predict that most software will start to be replaced with versions that use statistical models to make more choices on my behalf. I call this the **statistification of software**.
 
+#### Measuring Statistification
+
 First, I will establish a basic classification for features along an **Axis of Statistification**. This axis is defined by what the software decides. At the low end, I specify the operation and the software executes it in a very predictable, deterministic manner. Towards the middle, I leave the software to judge which items fit, which ones belong together, or what’s likely to happen next. At the high end, software not only infers relations between data, but uses that to generate a new answer.
 
 We can name three distinct points on the axis:
@@ -15,23 +17,84 @@ We can name three distinct points on the axis:
 - Estimation (Mid): Rank search results, match similar strings, cluster photos, forecast sales.
 - Generative (High): Draft a reply from an email thread, combine several photos, write a full app.
 
-Statistics do useful work at every step from the middle onward. A search engine estimates which pages are relevant. A matching tool works out whether two spellings refer to the same company. A forecast learns from past sales to estimate next month’s demand. At the high end, a model can use patterns learned across many domains to decide which details from a whole email thread belong in a reply and how to say it. The model doing that work can improve as it gets more training data. ([Scaling study](https://proceedings.neurips.cc/paper_files/paper/2022/hash/c1e2faff6f588870935f114ebe04a3e5-Abstract.html))
+Statistics do useful work at every step from the middle onward. A search engine estimates which pages are relevant. A matching tool works out whether two spellings refer to the same company. A forecast learns from past sales to estimate next month’s demand. At the high end, a model can use patterns learned across many domains to decide which details from a whole email thread belong in a reply and how to say it. The model doing that work can improve as it gets more training data. 
+
+#### Evidence of Statistification
+
+But the Statistification of software hasn't started with Generative AI. It has been happening for a while. When we received one email per day my inbox and there were hundreds of websites, scrolling and opening what we were looking for did the trick. When we started having thousands of emails, and thousands of files, search helped us find what we were looking for. But that still left us to read files and emails and websites and piece the answer together. Today we have billions of data sources, and tools create new documents every minute. Generative models help us compare and combine what’s already there, instantly. Here are some examples on how software increasingly decides how to piece lots of data together for us.
+
+<style>
+  .markdown-body table.feature-examples {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .markdown-body table.feature-examples tr:nth-child(n) {
+    background-color: transparent;
+  }
+
+  .markdown-body table.feature-examples th,
+  .markdown-body table.feature-examples td {
+    padding: 4px 8px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 480px) {
+    .markdown-body table.feature-examples th,
+    .markdown-body table.feature-examples td {
+      padding: 4px;
+      font-size: 0.875rem;
+      line-height: 1.3;
+    }
+  }
+</style>
+
+<table class="feature-examples">
+  <thead>
+    <tr>
+      <th scope="col">Example</th>
+      <th scope="col">Execute</th>
+      <th scope="col">Estimate</th>
+      <th scope="col">Generate</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Gmail's Smart Reply</th>
+      <td>Let me type a reply manually.</td>
+      <td>The original Smart Reply picked likely replies from a set.</td>
+      <td>Contextual Smart Replies draft a detailed response using the whole thread.</td>
+    </tr>
+    <tr>
+      <th scope="row">Visual Studio's Code completion</th>
+      <td>Lists the methods valid for this object type.</td>
+      <td>IntelliCode moves the most likely methods to the top using the surrounding code.</td>
+      <td>GitHub Copilot proposes implementation.</td>
+    </tr>
+    <tr>
+      <th scope="row">Google Pixel's group photo</th>
+      <td>Open the frame I picked.</td>
+      <td>Top Shot recommends a frame from the sequence.</td>
+      <td>Best Take combines expressions from different frames into one photo, correcting for people blinking in different frames.</td>
+    </tr>
+    <tr>
+      <th scope="row">Search results</th>
+      <td>Browse the original Yahoo Directory with links and categories chosen by Editors.</td>
+      <td>Google Search ranks pages using signals from links.</td>
+      <td>Google Search’s AI Mode combines findings across searches.</td>
+    </tr>
+  </tbody>
+</table>
 
 
-The Statistification of software isn't new, and has been happening for a while.
+#### Heatmaps 
 
-| Example | v1 (Low) | v2 (Medium) | v3 (High) |
-| ------- | -------- | ----------- | --------- |
-| **Gmail's Smart Reply** | Let me type a reply manually. | The original Smart Reply picked likely replies from a set. | Contextual Smart Replies draft a detailed response using the whole thread. |
-| **Visual Studio's Code completion** | Lists the methods valid for this object type. | IntelliCode moves the most likely methods to the top using the surrounding code. | GitHub Copilot proposes implementation. |
-| **Google Pixel's group photo** | Open the frame I picked. | Top Shot recommends a frame from the sequence. | Best Take combines expressions from different frames into one photo, correcting for people blinking in different frames. |
-| **Search results** | Browse the original Yahoo Directory with links and categories chosen by Editors. | Google Search ranks pages using signals from links. | Google Search’s AI Mode combines findings across searches. |
-
-When I want one specific file, opening it does the job. When the answer is spread across five files, even a perfect ranking leaves me to read them and put the answer together. As generative tools make documents cheaper to produce, each new version gives me another thing to find and more ways to compare or combine what’s already there.
-
-### What each interface asks the user to do
-
-The heatmap shows where these three kinds of features appear in an interface. 🟩 means execution, 🟧 means selection or estimation, and 🟥 means synthesis.
+You can see this shift just by looking at an app’s interface. I’ve marked features that <strong style="color: #15803d;">Execute</strong> in green, the ones that <strong style="color: #b45309;">Estimate</strong> in orange, and features that <strong style="color: #b91c1c;">Generate</strong> in red.
+</p>
 
 | Low | Medium | High |
 | --- | ------ | ---- |
