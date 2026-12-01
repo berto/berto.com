@@ -10,11 +10,19 @@ If we can rebuild the simple ADD function, I expect other familiar software feat
 
 First, I will establish a basic classification for features along an **Axis of Statistification**. This axis is defined by what the software decides. At the low end, I specify the operation and the software executes it in a very predictable, deterministic manner. Towards the middle, I leave the software to judge which items fit, which ones belong together, or what’s likely to happen next. At the high end, software not only infers relations between data, but uses that to generate a new answer.
 
-----|----------------------|----------------------|----  
-   &nbsp;&nbsp;&nbsp;&nbsp;Low&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Medium&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;High
-
-
 <style>
+  .markdown-body table.statistification-axis {
+    display: table;
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .markdown-body table.statistification-axis col {
+    width: 33.333%;
+  }
+
   .markdown-body table.statistification-axis tr:nth-child(n) {
     background-color: transparent;
   }
@@ -24,15 +32,34 @@ First, I will establish a basic classification for features along an **Axis of S
     padding: 4px 8px;
     text-align: left;
     vertical-align: top;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 480px) {
+    .markdown-body table.statistification-axis th,
+    .markdown-body table.statistification-axis td {
+      padding: 4px;
+      font-size: 0.875rem;
+      line-height: 1.3;
+    }
   }
 </style>
+
 <table class="statistification-axis">
-  <tbody>
+  <colgroup>
+    <col>
+    <col>
+    <col>
+  </colgroup>
+  <thead>
     <tr>
-      <td><strong>Low: Execute a specific task</strong></td>
-      <td><strong>Medium: Estimate the best fit</strong></td>
-      <td><strong>High: Generate a solution from relevant parts</strong></td>
+      <th scope="col">Low: Execute a specific task</th>
+      <th scope="col">Medium: Estimate the best fit</th>
+      <th scope="col">High: Generate a solution from relevant parts</th>
     </tr>
+  </thead>
+  <tbody>
     <tr>
       <td>Compile code, run a program, open a file.</td>
       <td>Rank search results, match similar strings, cluster photos, forecast sales.</td>
