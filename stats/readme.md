@@ -245,5 +245,10 @@ These are the features I’d look at as a builder or investor.
       <td>Run the dialogue and behavior through the designer scripted.</td>
       <td>Let a character remember how I treated them and offer a quest that makes sense for the relationship we’ve built. A model on my device could do this while the game enforces the rules of the world.</td>
     </tr>
+    <tr>
+      <th scope="row">Statistical Money</th>
+      <td>Cash, Debit Cards, Stocks, ETFs.</td>
+      <td>A custom ETF that tracks your context, risk profile, and hedges against your risks too.</td>
+    </tr>
   </tbody>
 </table>
