@@ -2,7 +2,7 @@
 
 Nov 30th, 2026
 
-This short text tries to reason about where software is evolving to. By chance, it also answers another important question: are we destined to hear Rolling Stones covers in restaurants?
+This short text tries to reason about where software is evolving to.
 
 To make my case, I will start with the simplest example, a spreadsheet function that adds two numbers. 2+2=4, or ADD(2,2)=4. It looks pretty final. But now let's do $20 + 20. Well, you've probably figured that Excel also outputs $40, and I have no problem with that. Now, what should Excel do with $20 + €20? Excel returns $40, which is dumb. A better answer is $41.83, or €38.32, assuming a conversion rate of €1 = $1.0915 for today. In 2026, this very simple operation $20 + €20 returns a wrong answer. It failed to get the right context from the format and the internet. It makes no sense. And from my example, it becomes sort of clear how we would solve this problem better than today.
 
@@ -151,10 +151,10 @@ Even with these benefits, I think the pure Generative part of software will grow
 2. **Look for an advantage in the customer’s data and workflow.** If customers already generate useful data inside your product, build features that make that data useful to them. That could mean retrieving the latest records or adapting the model to their conventions. A feature that can run inside someone else’s interface may still be a business. I’d ask who owns the workflow and what keeps customers coming back.
 4. **Consider local models where they earn their keep.** Running a model on the customer’s device can offer more control, lower latency for some tasks, or offline access. Whether it costs less depends on the workload and hardware.
 
-# What this means for the world
+#### Anything else
 
-I don't think this evolution is limited to plain software.
+I don't think this evolution is limited to plain business software.
 
-Covers, samples, and remasters were around long before LLMs. People love new versions of familiar tunes. Any restaurant can play the original “Start Me Up”, but most pick a recommendation and play the bossa nova cover that already exists. The next step is a version made on the spot, quiet enough for dinner and still recognizably the Stones. Who wants to ear the mono lo-fi original of Beatles when you can have something that pairs better with this sushi here? (Some people no doubt, but a dimishing share of total plays).
+Music can be playd play versions of songs made on the spot, quiet enough for dinner and still recognizably the Stones. Who wants to ear the mono lo-fi original of Beatles when you can have something that pairs better with this sushi here? (Some people no doubt, but a dimishing share of total plays).
 
-The same idea applies to films and games. A studio or some dude in his basement can create new media and distribute it. Some of those changes could happen on users’ computers as they watch or play. Maybe the NPCs in GTA 7 will run on local models. Artists are already debating what this means for their work, and I think we’ll see where that lands.
+Films and games. A studio or some dude in his basement can create new media and distribute it. Some of those changes could happen on users’ computers as they watch or play. Maybe the NPCs in GTA 7 will run on local models. Artists are already debating what this means for their work, and I think we’ll see where that lands.
