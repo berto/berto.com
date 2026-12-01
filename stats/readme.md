@@ -1,22 +1,18 @@
+# Our statistical future
+
 Nov 30th, 2026
 
-# Our analog, statistical, future
+This short text tries to reason about where software is evolving to. By chance, it also answers another important question: are we destined to hear Rolling Stones covers in restaurants?
 
-This essay has two jobs that seem unrelated:
-1. Make a case for where to invest in software.
-2. Ask whether we’re destined to hear Rolling Stones covers in restaurants.
+To make my case, I will start with the simplest example, a spreadsheet function that adds two numbers. 2+2=4, or ADD(2,2)=4. It looks pretty final. But now let's do $20 + 20. Well, you've probably figured that Excel also outputs $40, and I have no problem with that. Now, what should Excel do with $20 + €20? Excel returns $40, which is dumb. A better answer is $41.83, or €38.32, assuming a conversion rate of €1 = $1.0915 for today. In 2026, this very simple operation $20 + €20 returns a wrong answer. It failed to get the right context from the format and the internet. It makes no sense. And from my example, it becomes sort of clear how we would solve this problem better than today.
 
-# Software is becoming statistical (bet on it!)
+If we can rebuild the simple ADD function, I expect other familiar software features to have the same opportunity. And I predict that most software will start to be replaced with versions that use statistical models to make more choices on my behalf. I call this the **statistification of software**.
 
-What should Excel do with `$20 + €20`? If I’m working in dollars and one euro is worth $1.0915 on the date that matters, the answer is $41.83. The hard part is working out which currency I want and which day’s rate to use. The addition is easy.
+First, I will establish a basic classification for features along an **Axis of Statistification**. This axis is defined by what the software decides. At the low end, I specify the operation and the software executes it in a very predictable, deterministic manner. Towards the middle, I leave the software to judge which items fit, which ones belong together, or what’s likely to happen next. At the high end, software not only infers relations between data, but uses that to generate a new answer.
 
-I expect most familiar software features, from the search box to the plus sign in Excel, to give way to versions that use statistical models to make more choices on my behalf. I call this the **statistification of software**.
+----|----------------------|----------------------|----  
+   &nbsp;&nbsp;&nbsp;&nbsp;Low&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Medium&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;High
 
-### Classifying features along the _Axis of Increasing Statistification_
-
-**The axis is defined by what the software decides.** At the low end, I specify the operation. In the middle, I leave the software to judge which items fit, which ones belong together, or what’s likely to happen next. At the high end, I also leave it to work out which parts matter, how they relate, and what to make from them.
-
-Statistics do useful work at every step from the middle onward. A search engine estimates which pages are relevant. A matching tool works out whether two spellings refer to the same company. A forecast learns from past sales to estimate next month’s demand. At the high end, a model can use patterns learned across many domains to decide which details from a whole email thread belong in a reply and how to say it. The model doing that work can improve as it gets more training data. For LLMs, scaling the model and the training data together has produced better results than spending the same compute on a larger model trained on fewer tokens. [Chinchilla scaling study](https://proceedings.neurips.cc/paper_files/paper/2022/hash/c1e2faff6f588870935f114ebe04a3e5-Abstract.html)
 
 <style>
   .markdown-body table.statistification-axis tr:nth-child(n) {
@@ -30,7 +26,6 @@ Statistics do useful work at every step from the middle onward. A search engine 
     vertical-align: top;
   }
 </style>
-
 <table class="statistification-axis">
   <thead>
     <tr>
@@ -41,17 +36,21 @@ Statistics do useful work at every step from the middle onward. A search engine 
   </thead>
   <tbody>
     <tr>
-      <td><strong>Execute a specified task</strong></td>
-      <td><strong>Select or estimate what fits</strong></td>
-      <td><strong>Synthesize a result from the relevant parts</strong></td>
+      <td><strong>Low: Execute a specific task</strong></td>
+      <td><strong>Medium: Estimate the best fit</strong></td>
+      <td><strong>High: Generate a solution from relevant parts</strong></td>
     </tr>
     <tr>
       <td>Compile code, run a program, open a file.</td>
       <td>Rank search results, match similar strings, cluster photos, forecast sales.</td>
-      <td>Draft a reply from an email thread, combine expressions from several photos, write code from the surrounding context.</td>
+      <td>Draft a reply from an email thread, combine several photos, write a full app.</td>
     </tr>
   </tbody>
 </table>
+
+Statistics do useful work at every step from the middle onward. A search engine estimates which pages are relevant. A matching tool works out whether two spellings refer to the same company. A forecast learns from past sales to estimate next month’s demand. At the high end, a model can use patterns learned across many domains to decide which details from a whole email thread belong in a reply and how to say it. The model doing that work can improve as it gets more training data. For LLMs, scaling the model and the training data together has produced better results than spending the same compute on a larger model trained on fewer tokens. [Chinchilla scaling study](https://proceedings.neurips.cc/paper_files/paper/2022/hash/c1e2faff6f588870935f114ebe04a3e5-Abstract.html)
+
+
 
 ### How familiar features have evolved
 
