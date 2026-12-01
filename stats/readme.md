@@ -133,7 +133,7 @@ You can see this shift just by looking at the interface of common applications. 
   <img class="heatmap-image" src="UI-high.jpeg" alt="ChatGPT interface with generative features highlighted in red">
 </div>
 
-##### Claims
+#### Claims
 
 My stronger claim is that virtually any operation can benefit from a high-order statistical process once you look at what the user is trying to accomplish. Take the original example of addition and the Excel functions + and ADD(). The arithmetic is exact. Deciding what the quantities represent, whether they can be added, and which result the user wants can be a much harder problem. The same applies to lots of other simple and complex actions: opening a file, moving the cursor on a screen, listing suggestions, picking the right gif to reply to a friend.
 
