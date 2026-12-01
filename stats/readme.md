@@ -96,17 +96,17 @@ But the Statistification of software hasn't started with Generative AI. It has b
 You can see this shift just by looking at the interface of common applications. In the following examples, I marked features that <strong style="color: #15803d;">Execute</strong> in green, the ones that <strong style="color: #b45309;">Estimate</strong> in orange, and features that <strong style="color: #b91c1c;">Generate</strong> in red.
 
 <style>
-  .heatmap-image {
+  .markdown-body img.heatmap-image {
     display: block;
     box-sizing: border-box;
-    width: 100%;
-    max-width: 600px;
+    width: min(100%, 600px);
     height: auto;
     margin: 0 auto 16px;
     border: 1px solid black;
-    border-radius: 10px;
+    border-radius: 16px;
   }
 </style>
+
 
 In **Apple Numbers**, most of the interface is for working directly with cells and formulas. There are a few buttons that open up generative features, but they're pretty low priority as of today. We can say it's a low-stats app.  
 
@@ -122,40 +122,39 @@ In **Apple Numbers**, most of the interface is for working directly with cells a
 <img class="heatmap-image" src="UI-high.jpeg"
      alt="ChatGPT interface with generative features highlighted in red">
 
-### Features that should evolve
+# Claims
 
-My stronger claim is that virtually any operation can benefit from a high-order statistical process once you look at what the user is trying to accomplish. Take addition. The arithmetic is exact. Deciding what the quantities represent, whether they can be added, and which result the user wants can be a much harder problem. The same applies to opening a file. Even when opening it is trivial, working out which of six drafts the user means by “the one we agreed to” may require reading the thread.
+My stronger claim is that virtually any operation can benefit from a high-order statistical process once you look at what the user is trying to accomplish. Take the original example of addition and the Excel functions + and ADD(). The arithmetic is exact. Deciding what the quantities represent, whether they can be added, and which result the user wants can be a much harder problem. The same applies to lots of other simple and complex actions: opening a file, moving the cursor on a screen, listing suggestions, picking the right gif to reply to a friend.
 
-Quantum mechanics is a reminder of how much a theory can explain by making precise statements about probabilities. It predicts the probabilities of measurement outcomes even when it can’t tell you the outcome of an individual measurement. That’s the analogy I have in mind. An exact operation can sit inside a process that has to make sense of uncertainty. [Quantum measurement basics](https://quantum.cloud.ibm.com/learning/en/courses/use-a-qc-today/quantum-mechanics-basics)
+Even exact operations can sit inside a process that has to make sense of uncertainty. While unrelated, my mind is reminded of the fact that a bunch of Physics stuff like light and particles is understood only by making statements about probabilities. Quantum mechanics predicts the probabilities of measurement outcomes even when it can’t tell you the outcome of an individual measurement. 
 
-A full expense report shows how much more of the job a spreadsheet could take on.
+A full expense report shows how much more of the job a statcould take on.
+
+#### Hybrid features
+
+Hybrid systems have been used successfully for two reasons: 1) for tasks with a clear answer, and 2) solve clear limitations of pure train and infer systems. If I ask for the exact wording of the latest signed proposal, I want the model to fetch it and quote the clause. Even if the LLM is good enough to retrieve the doc verbatim, LLMs can't be retrained everything you create a new document or update an existing one. This is unfeasible, at least for now. Retrieval-augmented generation, or RAG, gives the model the relevant document. The Model Context Protocol, or MCP, gives it a way to reach 3rd-party sources and call tools. 
+
+Even with these benefits, I think the pure Generative part of software will grow faster, and swallow up more non-generative parts. 
+
+#### Things that deserve to be reinvented
 
 | Example | v1 (Low) | v2 (Medium) | v3 (High) |
 | --- | --- | --- | --- |
-| **Excel — add expenses** | Sum the cells I selected. Currency formatting changes how numbers look. | Find the expenses that belong in this month’s report. | Build the reimbursement total from the receipts and company policy. Exclude personal expenses, convert currencies at the applicable rates, and show how the total was calculated. Flag any ambiguous rate dates before finalizing. |
+| **Excel** | Sum the cells I selected. Currency formatting changes how numbers look. | Find the expenses that belong in this month’s report. | Build the reimbursement total from the receipts and company policy. Exclude personal expenses, convert currencies at the applicable rates, and show how the total was calculated. Flag any ambiguous rate dates before finalizing. |
 | **Meeting minutes** | Highlight the words that changed. | Bring edits that affect a board decision to the top. | Explain that changing “any two directors” to “any director” would allow one director to sign alone under the proposed wording. Show both passages. |
 | **Search** | Open the conversation I name. | Find the messages about a deadline. | Tell me which deadline we agreed, who accepted it, and which earlier date it superseded. Link each part to the message that establishes it. |
 
-### Hybrid features
+#### Investment opportunities
 
-Hybrid systems are useful for tasks with a clear answer. If I ask for the exact wording of the latest signed proposal, I want the model to fetch it and quote the clause. Retrieval-augmented generation, or RAG, gives the model the relevant document. The Model Context Protocol, or MCP, gives it a way to reach sources and call tools. In the Excel example, a calculator can do the arithmetic exactly once the model has worked out which rate to use.
-
-But suppose I ask whether the supplier’s last email is an attempt to walk back the deal, and how I should reply without souring the relationship. The latest clause is one piece of evidence. Tone, bargaining position, the history between us, and how the supplier might react all matter. My bet is that, as more of the problem depends on human judgment, the strongest results will come from a more capable LLM doing the thinking itself. By a purer LLM, I mean one that can decide which parts of the situation matter and reason across them without a workflow spelling out every step. It can still pull up the contract. The model gets to decide why the contract matters and what to do with it.
-
-### Investment opportunities
-
-1. **Treat a green heatmap as a warning.** If the core of your app is a set of rules, forms, and buttons, I expect users will eventually be able to describe that behavior and get a working copy. Reliability will still matter to those users. It offers less protection as the behavior they rely on becomes easier to reproduce. I’d look for work the app can take over that customers still do by hand. In procurement, that means turning inconsistent quotes into a comparison someone can approve. I’d test it on twenty real sets of bids and measure time to a decision, including the time spent checking the AI’s work.
+1. **Treat a green heatmap as a warning.** If the core of your app is a set of rules, forms, and buttons, I expect users will eventually be able to describe that behavior to an LLM and get a working copy. Those apps can benefit from a good deal of reinvention, and the more distinct Generative features, the more time the user will actually spend on it. (A single generative feature means that system can be access from another, and therefore replaced).
+  
 2. **Look for an advantage in the customer’s data and workflow.** If customers already generate useful data inside your product, build features that make that data useful to them. That could mean retrieving the latest records or adapting the model to their conventions. A feature that can run inside someone else’s interface may still be a business. I’d ask who owns the workflow and what keeps customers coming back.
-3. **Consider local models where they earn their keep.** Running a model on the customer’s device can offer more control, lower latency for some tasks, or offline access. Whether it costs less depends on the workload and hardware.
+4. **Consider local models where they earn their keep.** Running a model on the customer’s device can offer more control, lower latency for some tasks, or offline access. Whether it costs less depends on the workload and hardware.
 
 # What this means for the world
 
 I don't think this evolution is limited to plain software.
 
-Covers, samples, and remasters were around long before LLMs. I like new versions of familiar tunes. A restaurant can play the original “Start Me Up.” A recommendation system can pick a bossa nova cover that already exists. The next step is a version made on the spot, quiet enough for dinner and still recognizably the Stones.
+Covers, samples, and remasters were around long before LLMs. People love new versions of familiar tunes. Any restaurant can play the original “Start Me Up”, but most pick a recommendation and play the bossa nova cover that already exists. The next step is a version made on the spot, quiet enough for dinner and still recognizably the Stones. Who wants to ear the mono lo-fi original of Beatles when you can have something that pairs better with this sushi here? (Some people no doubt, but a dimishing share of total plays).
 
-The same idea applies to films and games. A studio or some dude in his basement can make a new version and distribute it. Some of those changes could happen on users’ computers as they watch or play. Maybe the NPCs in GTA 7 will run on local models. Artists are already debating what this means for their work, and I think we’ll see where that lands.
-
-### The analog world
-
-So yes, I think we’ll keep hearing Stones covers in restaurants. The difference is that the version we hear might be made for that room, that crowd, and that moment. That’s what I mean by an analog future. Digital tools will increasingly do something we associate with people. They’ll adapt what they make to the situation they find themselves in.
+The same idea applies to films and games. A studio or some dude in his basement can create new media and distribute it. Some of those changes could happen on users’ computers as they watch or play. Maybe the NPCs in GTA 7 will run on local models. Artists are already debating what this means for their work, and I think we’ll see where that lands.
