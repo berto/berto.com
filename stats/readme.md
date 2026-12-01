@@ -226,9 +226,9 @@ These are the features I’d look at as a builder or investor.
       <td>Build a form around the decision it needs to support.</td>
     </tr>
     <tr>
-      <th scope="row">A/B Testing/th>
-      <td>Set-up A/B testing automatically.</td>
-      <td>When the user asks for a feature, that is rolled out to him, then tried across others.</td>
+      <th scope="row">Auto A/B Testing</th>
+      <td>Set-up A/B testing manually</td>
+      <td>When the user asks for a feature that does not exist, that is rolled out to him, then tried across others.</td>
     </tr>
     <tr>
       <th scope="row">Cover Music</th>
