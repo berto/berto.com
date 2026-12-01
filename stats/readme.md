@@ -94,7 +94,6 @@ But the Statistification of software hasn't started with Generative AI. It has b
 #### Heatmaps 
 
 You can see this shift just by looking at the interface of common applications. In the following examples, I marked features that <strong style="color: #15803d;">Execute</strong> in green, the ones that <strong style="color: #b45309;">Estimate</strong> in orange, and features that <strong style="color: #b91c1c;">Generate</strong> in red.
-</p>
 
 <style>
   .heatmap-image {
@@ -105,7 +104,7 @@ You can see this shift just by looking at the interface of common applications. 
     height: auto;
     margin: 0 auto 16px;
     border: 1px solid black;
-    border-radius: 8%;
+    border-radius: 10px;
   }
 </style>
 
