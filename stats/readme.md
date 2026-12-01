@@ -201,14 +201,14 @@ These are the features I’d look at as a builder or investor.
       <td>Build the version each recipient needs. Give a supplier the delivery schedule and their responsibilities, remove internal pricing, and show me the proposed access and redactions before sending.</td>
     </tr>
     <tr>
-      <th scope="row">12. Import</th>
+      <th scope="row">Import</th>
       <td>Load the file and map its columns.</td>
       <td>Read a supplier’s PDFs and spreadsheets into one working table, preserving the original passages behind each field. Where sources disagree, leave a review item with the two versions side by side.</td>
     </tr>
     <tr>
       <th scope="row">Undo</th>
       <td>Reverse the last command.</td>
-      <td>Offers to revert changes across softwares.</td>
+      <td>Offers to revert changes across different softwares where changes propagated to.</td>
     </tr>
     <tr>
       <th scope="row">Error and Fix</th>
