@@ -168,12 +168,10 @@ These are the features I’d look at as a builder or investor.
     <tr>
       <th scope="row">Context-aware Spreadsheet functions</th>
       <td>$20 + €20 becomes $40.00 </td>
-      <td>-</td>
       <td>$20 + €20 becomes $41.83 at a rate of 1.0915 USD per EUR, tied to the date in the header. Show the rate, date, and any exclusions.</td>
     </tr>
     <tr>
       <th scope="row">In-product search</th>
-      <td>—</td>
       <td>Rank messages, files, and records by relevance.</td>
       <td>"Deadline” returns documents with deadlines, and upcoming ones, who sets them, who accepted it, with links to the exact messages.</td>
     </tr>
