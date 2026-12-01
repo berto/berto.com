@@ -10,78 +10,22 @@ If we can rebuild the simple ADD function, I expect other familiar software feat
 
 First, I will establish a basic classification for features along an **Axis of Statistification**. This axis is defined by what the software decides. At the low end, I specify the operation and the software executes it in a very predictable, deterministic manner. Towards the middle, I leave the software to judge which items fit, which ones belong together, or what’s likely to happen next. At the high end, software not only infers relations between data, but uses that to generate a new answer.
 
-<style>
-  .markdown-body table.statistification-axis {
-    display: table;
-    width: 100%;
-    max-width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
-  }
+We can name three distinct points on the axis:
+- Execution (Low): Compile code, run a program, open a file.
+- Estimation (Mid): Rank search results, match similar strings, cluster photos, forecast sales.
+- Generative (High): Draft a reply from an email thread, combine several photos, write a full app.
 
-  .markdown-body table.statistification-axis col {
-    width: 33.333%;
-  }
-
-  .markdown-body table.statistification-axis tr:nth-child(n) {
-    background-color: transparent;
-  }
-
-  .markdown-body table.statistification-axis th,
-  .markdown-body table.statistification-axis td {
-    padding: 4px 8px;
-    text-align: left;
-    vertical-align: top;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  @media (max-width: 480px) {
-    .markdown-body table.statistification-axis th,
-    .markdown-body table.statistification-axis td {
-      padding: 4px;
-      font-size: 0.875rem;
-      line-height: 1.3;
-    }
-  }
-</style>
-
-<table class="statistification-axis">
-  <colgroup>
-    <col>
-    <col>
-    <col>
-  </colgroup>
-  <thead>
-    <tr>
-      <th scope="col">Low: Execute a specific task</th>
-      <th scope="col">Medium: Estimate the best fit</th>
-      <th scope="col">High: Generate a solution from relevant parts</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Compile code, run a program, open a file.</td>
-      <td>Rank search results, match similar strings, cluster photos, forecast sales.</td>
-      <td>Draft a reply from an email thread, combine several photos, write a full app.</td>
-    </tr>
-  </tbody>
-</table>
-
-Statistics do useful work at every step from the middle onward. A search engine estimates which pages are relevant. A matching tool works out whether two spellings refer to the same company. A forecast learns from past sales to estimate next month’s demand. At the high end, a model can use patterns learned across many domains to decide which details from a whole email thread belong in a reply and how to say it. The model doing that work can improve as it gets more training data. For LLMs, scaling the model and the training data together has produced better results than spending the same compute on a larger model trained on fewer tokens. [Chinchilla scaling study](https://proceedings.neurips.cc/paper_files/paper/2022/hash/c1e2faff6f588870935f114ebe04a3e5-Abstract.html)
+Statistics do useful work at every step from the middle onward. A search engine estimates which pages are relevant. A matching tool works out whether two spellings refer to the same company. A forecast learns from past sales to estimate next month’s demand. At the high end, a model can use patterns learned across many domains to decide which details from a whole email thread belong in a reply and how to say it. The model doing that work can improve as it gets more training data. ([Scaling study](https://proceedings.neurips.cc/paper_files/paper/2022/hash/c1e2faff6f588870935f114ebe04a3e5-Abstract.html))
 
 
-
-### How familiar features have evolved
-
-A familiar task can stay in the same part of an app while the software takes on more of the work.
+The Statistification of software isn't new, and has been happening for a while.
 
 | Example | v1 (Low) | v2 (Medium) | v3 (High) |
 | ------- | -------- | ----------- | --------- |
-| **Gmail: Reply to an email** | Insert a saved reply I chose. | The original Smart Reply picked likely replies from a set prepared in advance. | Contextual Smart Replies draft a detailed response using the whole thread. |
-| **Visual Studio: Code completion** | List the methods valid for this object’s type. | IntelliCode moves the most likely methods to the top using the surrounding code. | GitHub Copilot proposes whole lines or a multiline implementation. |
-| **Google Pixel: Get the group photo** | Open the frame I picked. | Top Shot recommends a frame from the sequence. | Best Take combines expressions from different frames into one photo when different people blinked in different frames. |
-| **Search industry** | Browse the original Yahoo Directory. Editors chose the links and categories in advance. | Google Search ranks pages using signals including links. | Google Search’s AI Mode combines findings across searches. |
+| **Gmail's Smart Reply** | Let me type a reply manually. | The original Smart Reply picked likely replies from a set. | Contextual Smart Replies draft a detailed response using the whole thread. |
+| **Visual Studio's Code completion** | Lists the methods valid for this object type. | IntelliCode moves the most likely methods to the top using the surrounding code. | GitHub Copilot proposes implementation. |
+| **Google Pixel's group photo** | Open the frame I picked. | Top Shot recommends a frame from the sequence. | Best Take combines expressions from different frames into one photo, correcting for people blinking in different frames. |
+| **Search results** | Browse the original Yahoo Directory with links and categories chosen by Editors. | Google Search ranks pages using signals from links. | Google Search’s AI Mode combines findings across searches. |
 
 When I want one specific file, opening it does the job. When the answer is spread across five files, even a perfect ranking leaves me to read them and put the answer together. As generative tools make documents cheaper to produce, each new version gives me another thing to find and more ways to compare or combine what’s already there.
 
