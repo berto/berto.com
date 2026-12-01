@@ -141,153 +141,111 @@ Even exact operations can sit inside a process that has to make sense of uncerta
 
 #### Hybrid features
 
-Hybrid systems have been used successfully for two reasons: 1) for tasks with a clear answer, and 2) solve clear limitations of pure train and infer systems. If I ask for the exact wording of the latest signed proposal, I want the model to fetch it and quote the clause. Even if the LLM is good enough to retrieve the doc verbatim, LLMs can't be retrained everything you create a new document or update an existing one. This is unfeasible, at least for now. Retrieval-augmented generation, or RAG, gives the model the relevant document. The Model Context Protocol, or MCP, gives it a way to reach 3rd-party sources and call tools. 
+Hybrid systems have been used successfully for two reasons: 1) to return specific data for very analytical and precise tasks, and 2) to solve clear limitations of pure train & infer systems. If I ask for the exact wording of an existing document, I want the model to fetch it and quote the clause. Even if the LLM is good enough to retrieve the doc verbatim, LLMs can't be retrained everything you create a new document or update an existing one. This is unfeasible, at least for now. Retrieval-augmented generation, or RAG, gives the model the relevant document. The Model Context Protocol, or MCP, gives it a way to reach 3rd-party sources and call tools. 
 
 Even with these benefits, I think the pure Generative part of software will grow faster, and swallow up more non-generative parts. 
 
 #### Things that deserve to be reinvented
 
-These are the features I’d look at as a builder or investor. A green heatmap is a warning. If an app’s main value is a set of rules, forms, and buttons, I expect users will eventually be able to describe that behavior and get a working copy. A stronger reason to come back is what the app can do with the data people already create there and the work they still have to finish.
+A green heatmap is a warning. If an app’s main value is a set of rules, forms, and buttons, I expect users will eventually be able to describe that behavior and get a working copy. A stronger reason to come back is what the app can do with the data people already create there and the work they still have to finish.
 
-Some of these features already estimate. Others could go straight from a button to generating the thing I need. A dash means that stage can be skipped.
+These are the features I’d look at as a builder or investor.
 
 <table class="feature-examples reinvention-examples">
   <colgroup>
-    <col style="width: 18%">
-    <col style="width: 19%">
-    <col style="width: 23%">
+    <col style="width: 20%">
     <col style="width: 40%">
+    <col style="width: 50%">
   </colgroup>
   <thead>
     <tr>
-      <th scope="col">Feature</th>
-      <th scope="col">Execute</th>
-      <th scope="col">Estimate</th>
-      <th scope="col">Generate</th>
+      <th scope="col">Idea</th>
+      <th scope="col">Today</th>
+      <th scope="col">Generative</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th scope="row">1. Spreadsheet functions</th>
-      <td>Add the cells I selected.</td>
-      <td>Find this month’s reimbursable expenses and the relevant exchange rates.</td>
-      <td>Read receipts and company policy, infer which dates and currency the report calls for, then build an auditable formula. In a dollar report, $20 + €20 becomes $41.83 at an illustrative rate of 1.0915 USD per EUR. Show the rate, date, and any exclusions.</td>
+      <th scope="row">Context-aware Spreadsheet functions</th>
+      <td>$20 + €20 becomes $40.00 </td>
+      <td>-</td>
+      <td>$20 + €20 becomes $41.83 at a rate of 1.0915 USD per EUR, tied to the date in the header. Show the rate, date, and any exclusions.</td>
     </tr>
     <tr>
-      <th scope="row">2. Meeting minutes</th>
-      <td>Highlight the words that changed.</td>
-      <td>Put edits that could change a decision at the top.</td>
-      <td>Show what changes in practice. “Any two directors” becoming “any director” means one person could sign alone under the new wording. Quote both passages and draft a question for the next meeting.</td>
-    </tr>
-    <tr>
-      <th scope="row">3. In-product search</th>
+      <th scope="row">In-product search</th>
       <td>—</td>
       <td>Rank messages, files, and records by relevance.</td>
-      <td>Put the answer above the results. “What deadline did we agree?” returns the final date, who accepted it, and which earlier dates it replaced, with links to the exact messages.</td>
+      <td>"Deadline” returns documents with deadlines, and upcoming ones, who sets them, who accepted it, with links to the exact messages.</td>
     </tr>
     <tr>
-      <th scope="row">4. File lists</th>
+      <th scope="row">File lists</th>
       <td>List files by name or date.</td>
-      <td>Group files by topic and rank them by relevance to my work.</td>
-      <td>Draw a mind map weighted by what matters now. Show which files record decisions, which contradict them, and which unanswered questions block progress. Every node opens its evidence.</td>
+      <td>Draw a mind map weighted by what matters to me now. Show which files open decisions, others with contradictions between them, ways to settle that, etc.</td>
     </tr>
     <tr>
-      <th scope="row">5. Print and export</th>
+      <th scope="row">Print as anything</th>
       <td>Print the current view or export it to PDF.</td>
-      <td>—</td>
-      <td>Turn “take this to the board” into a two-page decision brief with a separate evidence appendix. The same source can become a large-print handout, a field checklist, or slides with speaker notes.</td>
+      <td>Print as a checklist, field list, per person elements, slides.</td>
     </tr>
     <tr>
-      <th scope="row">6. Charts</th>
-      <td>Plot the chosen columns.</td>
-      <td>Fit a trend and estimate a range of future values.</td>
-      <td>Build an interactive explanation of why revenue fell. Combine a projection with uncertainty bands, an animation of how the customer mix shifted, and an infographic annotating the result.</td>
+      <th scope="row">Charts</th>
+      <td>Plot the chosen columns. Fit a trend line.</td>
+      <td>Build an interactive reasoning with a projection, turn the Chart into an infographic.</td>
     </tr>
     <tr>
-      <th scope="row">7. Minimize and close</th>
+      <th scope="row">Close app window</th>
       <td>Hide or close the window.</td>
-      <td>—</td>
-      <td>Collapse the project into a small card with just the timer, the decision I’m waiting for, and my next action. When I come back, reopen the relevant tabs at the exact passages I need.</td>
+      <td>Take apart the app and make it into a small card with just a description of what going on in the background.</td>
     </tr>
     <tr>
-      <th scope="row">8. Sort and filter</th>
-      <td>Apply the conditions I set.</td>
-      <td>Rank rows by how likely they are to need attention.</td>
-      <td>Make a collection plan from overdue invoices, disputes, and promised payment dates. Split it into calls, reminders, and cases to leave alone, with a reason for each.</td>
-    </tr>
-    <tr>
-      <th scope="row">9. Notifications</th>
-      <td>Show alerts in arrival order.</td>
-      <td>Rank alerts by urgency and cluster duplicates.</td>
-      <td>Replace an afternoon of alerts with the two decisions I need to make. Show who is blocked, what changed, and which follow-ups can wait until tomorrow.</td>
-    </tr>
-    <tr>
-      <th scope="row">10. Sharing and permissions</th>
+      <th scope="row">Sharing as</th>
       <td>Grant the selected people access to the selected file.</td>
-      <td>Flag material that probably shouldn’t go to this audience.</td>
       <td>Build the version each recipient needs. Give a supplier the delivery schedule and their responsibilities, remove internal pricing, and show me the proposed access and redactions before sending.</td>
-    </tr>
-    <tr>
-      <th scope="row">11. Approvals</th>
-      <td>Approve or reject the submitted request.</td>
-      <td>Flag unusual terms or missing evidence.</td>
-      <td>Build a decision brief with approval options. Show what happens if I say yes today, approve with a spending cap, or wait a week, including who would be blocked.</td>
     </tr>
     <tr>
       <th scope="row">12. Import</th>
       <td>Load the file and map its columns.</td>
-      <td>Match unfamiliar columns and likely duplicate records.</td>
       <td>Read a supplier’s PDFs and spreadsheets into one working table, preserving the original passages behind each field. Where sources disagree, leave a review item with the two versions side by side.</td>
     </tr>
     <tr>
-      <th scope="row">13. Undo</th>
+      <th scope="row">Undo</th>
       <td>Reverse the last command.</td>
-      <td>—</td>
-      <td>Undo the intent of a change. “Undo the price rise for renewals” proposes a reversal across the pricing table and draft quotes while preserving unrelated edits. Show the proposed changes before applying them.</td>
+      <td>Offers to revert changes across softwares.</td>
     </tr>
     <tr>
-      <th scope="row">14. Error messages</th>
+      <th scope="row">Error and Fix</th>
       <td>Display an error code and stop.</td>
-      <td>Rank likely causes using the logs and recent changes.</td>
-      <td>Build a recovery plan from the failed job and its partial results. Show which work can be resumed safely, what needs to be rerun, and how to verify the result.</td>
+      <td>Build a feature that proposes a fix to the software.</td>
     </tr>
     <tr>
-      <th scope="row">15. Version history</th>
+      <th scope="row">Visual Version Gistory</th>
       <td>List snapshots by time and author.</td>
-      <td>Group related edits and surface consequential changes.</td>
-      <td>Produce a handover explaining what changed, why it changed, and which assumptions are still disputed. Link claims to comments or edits and point out where the reason was never recorded.</td>
+      <td>Produce a navigable heatmap of changes. Link changes to comments or edits and other elements.</td>
     </tr>
     <tr>
-      <th scope="row">16. Templates and forms</th>
+      <th scope="row">Templates and forms</th>
       <td>Start from a saved template.</td>
-      <td>Suggest the closest template for the task.</td>
-      <td>Build a form around the decision it needs to support. A supplier onboarding form pre-fills facts from the contract and asks only for the missing information needed to approve the supplier.</td>
+      <td>Build a form around the decision it needs to support.</td>
     </tr>
     <tr>
-      <th scope="row">17. Scheduling</th>
-      <td>Book the slot I selected.</td>
-      <td>Rank slots by availability and preferences.</td>
-      <td>Turn “we need a decision by Friday” into a plan. Check who can decide, find time for a short review, draft the questions for anyone who can’t attend, and show what can be settled asynchronously.</td>
+      <th scope="row">A/B Testing/th>
+      <td>Set-up A/B testing automatically.</td>
+      <td>When the user asks for a feature, that is rolled out to him, then tried across others.</td>
     </tr>
     <tr>
-      <th scope="row">18. Music playback</th>
+      <th scope="row">Cover Music</th>
       <td>Play the original “Start Me Up.”</td>
-      <td>Pick an existing bossa nova cover for dinner.</td>
-      <td>Make a fresh arrangement for this room and this moment. It can start quietly enough for dinner, then shift as the room gets louder while staying recognizably the Stones.</td>
+      <td>Make a fresh arrangement live for the particular audience.</td>
     </tr>
     <tr>
-      <th scope="row">19. Film playback</th>
+      <th scope="row">Film playback</th>
       <td>Play the released cut.</td>
-      <td>Suggest scenes or chapters I’m likely to want to revisit.</td>
       <td>When I resume a film after a week, make a spoiler-free recap from scenes I’ve already watched. If I ask about one character, build the recap around what I know about them so far.</td>
     </tr>
     <tr>
-      <th scope="row">20. Game characters</th>
-      <td>Run the dialogue and behavior the designer scripted.</td>
-      <td>Choose a likely response based on the player’s history.</td>
+      <th scope="row">Better Game characters</th>
+      <td>Run the dialogue and behavior through the designer scripted.</td>
       <td>Let a character remember how I treated them and offer a quest that makes sense for the relationship we’ve built. A model on my device could do this while the game enforces the rules of the world.</td>
     </tr>
   </tbody>
 </table>
-
-Some of these ideas are better suited to a model on the device. Think of a game character that remembers what happened even when I’m offline, or a work app that can reason over files that need to stay on my computer. I’d judge the opportunity by how much work it saves, what’s hard for another app to replicate, and whether running it locally gives the user a real benefit.
