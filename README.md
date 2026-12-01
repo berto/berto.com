@@ -10,7 +10,7 @@
 
 
 Writing.
-- [A Statistical Future](/stats)
+- 🆕 [A Statistical Future](/stats)
 - [Memes](/memes)
 - [Tyler Durden](/tyler-durden/index.md)
 - [Contracts](/contracts/index.md) 
