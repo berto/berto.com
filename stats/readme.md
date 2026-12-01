@@ -97,6 +97,10 @@ You can see this shift just by looking at an app’s interface. I’ve marked fe
 </p>
 
 <style>
+  .feature-heatmap {
+      width: 100%;
+      max-width: 600px;
+   }
   .feature-heatmap figure {
     margin: 0 0 16px;
   }
