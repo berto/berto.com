@@ -99,10 +99,13 @@ You can see this shift just by looking at the interface of common applications. 
 <style>
   .heatmap-image {
     display: block;
+    box-sizing: border-box;
     width: 100%;
     max-width: 600px;
     height: auto;
-    margin: 0 0 16px;
+    margin: 0 auto 16px;
+    border: 1px solid black;
+    border-radius: 8%;
   }
 </style>
 
