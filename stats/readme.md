@@ -4,7 +4,7 @@ Nov 30th, 2026
 
 This short text tries to reason about where software is evolving to.
 
-To make my case, I will start with the simplest example, a spreadsheet function that adds two numbers. 2+2=4, or ADD(2,2)=4. It looks pretty final. But now let's do $20 + 20. Well, you've probably figured that Excel also outputs $40, and I have no problem with that. Now, what should Excel do with $20 + €20? Excel returns $40, which is dumb. A better answer is $41.83, or €38.32, assuming a conversion rate of €1 = $1.0915 for today. In 2026, this very simple operation $20 + €20 returns a wrong answer. It failed to get the right context from the format and the internet. It makes no sense. And from my example, it becomes sort of clear how we would solve this problem better than today.
+To make my case, I will start with the simplest example, a spreadsheet function that adds two numbers. 20+20=40. It looks pretty final. But now let's do $20 + 20. Well, you've probably figured that Excel also outputs $40, and I have no problem with that. Now, what should Excel do with $20 + €20? Excel returns $40, which is dumb. A better answer is $41.83, or €38.32, assuming a conversion rate of €1 = $1.0915 for today. In 2026, this very simple operation $20 + €20 returns a wrong answer. It failed to get the right context from the format and the internet. It makes no sense. And from my example, it becomes sort of clear how we would solve this problem better than today.
 
 If we can rebuild the simple ADD function, I expect other familiar software features to have the same opportunity. And I predict that most software will start to be replaced with versions that use statistical models to make more choices on my behalf. I call this the **statistification of software**.
 
