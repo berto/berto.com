@@ -18,10 +18,40 @@ I expect most familiar software features, from the search box to the plus sign i
 
 Statistics do useful work at every step from the middle onward. A search engine estimates which pages are relevant. A matching tool works out whether two spellings refer to the same company. A forecast learns from past sales to estimate next month’s demand. At the high end, a model can use patterns learned across many domains to decide which details from a whole email thread belong in a reply and how to say it. The model doing that work can improve as it gets more training data. For LLMs, scaling the model and the training data together has produced better results than spending the same compute on a larger model trained on fewer tokens. [Chinchilla scaling study](https://proceedings.neurips.cc/paper_files/paper/2022/hash/c1e2faff6f588870935f114ebe04a3e5-Abstract.html)
 
-| Low | Medium | High |
-| :-- | :----- | :--- |
-| **Execute a specified task** | **Select or estimate what fits** | **Synthesize a result from the relevant parts** |
-| Compile code, run a program, open a file. | Rank search results, match similar strings, cluster photos, forecast sales. | Draft a reply from an email thread, combine expressions from several photos, write code from the surrounding context. |
+<style>
+  .markdown-body table.statistification-axis tr:nth-child(n) {
+    background-color: transparent;
+  }
+
+  .markdown-body table.statistification-axis th,
+  .markdown-body table.statistification-axis td {
+    padding: 4px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+</style>
+
+<table class="statistification-axis">
+  <thead>
+    <tr>
+      <th scope="col">Low</th>
+      <th scope="col">Medium</th>
+      <th scope="col">High</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Execute a specified task</strong></td>
+      <td><strong>Select or estimate what fits</strong></td>
+      <td><strong>Synthesize a result from the relevant parts</strong></td>
+    </tr>
+    <tr>
+      <td>Compile code, run a program, open a file.</td>
+      <td>Rank search results, match similar strings, cluster photos, forecast sales.</td>
+      <td>Draft a reply from an email thread, combine expressions from several photos, write code from the surrounding context.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### How familiar features have evolved
 
