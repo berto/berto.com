@@ -74,13 +74,51 @@ main { min-height: 0; }
   .merge-value { max-height: 140px; min-height: 1.5em; }
   .merge-footer { padding: 12px 16px; }
 }
+
+[hidden]{display:none!important}
+html,body,#canvas{overscroll-behavior:none}
+.heading{padding:10px 12px;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.name{display:flex;align-items:center;gap:6px;flex:1 1 120px}
+.heading #title,.heading .actions button{font-size:16px;letter-spacing:normal;margin:0}
+.heading #title{min-width:0;text-overflow:ellipsis;padding:0}
+.heading .actions{max-width:100%;gap:4px}
+.heading .actions button{padding:8px}
+#dirty{background:#2684ff;width:9px;height:9px;border-radius:50%;flex:none}
+.toolbar>*{flex-shrink:0}
+.toolbar select,.toolbar input,.formula input,#range-input,.source,.cloud-dialog input,.cloud-dialog select,.cloud-dialog textarea{font-size:16px!important}
+.toolbar #search{width:104px;min-width:0;padding:6px;border:1px solid var(--line);border-radius:7px}
+.toolbar:not([data-mode=grid])>:not(#mode):not(#import){display:none}
+#range-tools{display:flex;align-items:center;gap:5px;padding:5px 10px}
+#range-input{flex:1;min-width:60px;max-width:150px}
+#range-tools button{min-width:36px}
+#canvas{touch-action:pan-x pan-y}
+.grid{zoom:var(--scale,1)}
+.grid td.current:after{display:none}
+.grid tbody tr:first-child td{position:sticky;top:29px;z-index:2;background-color:white}
+.grid tbody tr:first-child .row-number{z-index:3}
+.grid th{z-index:5}.grid th:first-child{z-index:6}
+#tips span{position:fixed;z-index:1000;pointer-events:none;background:#203b34;color:white;border-radius:5px;padding:3px 5px;font-size:11px}
+.panel-actions{flex-wrap:wrap;gap:8px}
+.cloud-dialog details{margin:16px 0;line-height:1.55}
+.cloud-dialog summary{cursor:pointer;font-weight:600}
+.cell-editor .pickers{grid-column:1/-1;display:flex;gap:6px}
+.cell-editor .pickers input{min-width:0;flex:1;font-size:16px}
+.heading,.toolbar,.formula,.sheetbar,#range-tools{touch-action:pan-x pan-y}
+.palette{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.palette button{width:34px;height:34px;border:1px solid #ccc}
+#picked-color{width:100%;height:44px}
 </style></head><body>
-<aside><div class="brand"><span class="logo">▦</span> table<span class="beta">BETA</span></div><div class="workspace"><span class="avatar">P</span><div>Portotype workspace<small>Personal workspace</small></div></div><div class="section-label">WORKSPACE</div><button class="nav active">▦ <span>Customer operations</span></button><div class="side-note"><span>✧</span><strong>Your data. Your format.</strong><p>A familiar grid, with readable Markdown underneath.</p></div><div class="profile"><span class="avatar">HP</span><div>Humberto<small>Personal workspace</small></div></div></aside>
-<main><header><div class="breadcrumb">Workspace <span>/</span> <b>Customer operations</b></div><span id="saveStatus" class="save-status">● Saved on this device</span></header><section class="heading"><div><div class="eyebrow">YOUR WORK, STRUCTURED</div><input id="title" aria-label="Workbook title" value="Customer operations"><p>A little structure. A lot of possibilities.</p></div><div class="actions"><button id="identity" data-server>Sign in</button><button id="server-files" data-server>Files</button><button id="server-save" data-server>Save</button><button id="share" data-server class="primary">Share</button><button id="comments" data-server hidden>Comments</button><button id="app-info">App</button><button id="cloud">☁ Files</button><button id="import">↥ Import</button><button id="export" class="primary">Export</button><input type="file" id="file" accept=".md,.txt" hidden></div></section>
-<div class="viewbar"><div class="views"><button data-view="grid" class="selected">▦ Grid</button><button data-view="source">〈/〉 Source</button><button data-view="preview">▤ Preview</button></div><label class="search">⌕ <input id="search" placeholder="Find in this sheet…" aria-label="Find in this sheet"></label></div>
-<div class="toolbar"><button id="undo" title="Undo (⌘Z)">↶</button><button id="redo" title="Redo (⌘⇧Z)">↷</button><i></i><button data-format="bold" title="Bold"><b>B</b></button><button data-format="italic" title="Italic"><em>I</em></button><button data-format="underline" title="Underline"><u>U</u></button><i></i><label title="Text color" class="color">A<input id="textColor" type="color" value="#263b35" aria-label="Text color"></label><label title="Cell fill" class="color">▨<input id="fillColor" type="color" value="#e4f2e9" aria-label="Cell fill"></label><i></i><select id="cellType" aria-label="Cell display"><option value="text">Plain text</option><option value="number">Number</option><option value="currency">Currency (€)</option><option value="percent">Percent</option><option value="pill">Tag</option><option value="rating">Rating</option><option value="checkbox">Checkbox</option></select><select id="align" aria-label="Text alignment"><option value="left">Align left</option><option value="center">Center</option><option value="right">Align right</option></select><button id="clearFormat" title="Clear formatting">T×</button><span class="toolbar-spacer"></span><button id="addRow">＋ Row</button><button id="addColumn">＋ Column</button></div>
-<div class="formula"><input id="address" aria-label="Selected cell or range" value="A1"><span>ƒx</span><input id="formula" data-cell-editor-launcher aria-label="Cell value" placeholder="Select a cell to start editing"></div>
-<div id="canvas" tabindex="0" aria-label="Spreadsheet"></div><div class="sheetbar"><div id="sheets"></div><button id="addSheet" title="Add sheet">＋</button><span class="sheet-hint">Double-click a tab to rename</span></div><footer><span id="selectionStatus">Ready</span><span id="stats"></span><span>100% <b>▦</b></span></footer></main><div id="toast" role="status"></div><script type="application/json" id="workbook-data">{"format":1,"id":"d3bcefd7-a97e-482b-8630-f106f513c91a","engine":"1.2.0","markdown":"---\ntitle: \"Customer operations\"\nformat: table/1\n---\n\n# Table: \"Customers\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Company\"\nB1: \"Contact\"\nC1: \"Email\"\nD1: \"Status\"\nE1: \"Revenue\"\nF1: \"Health\"\nG1: \"Active\"\nA2: \"Acme Studio\"\nB2: \"Olivia Martin\"\nC2: \"olivia@example.com\"\nD2: \"Active\"\nE2: \"24500\"\nF2: \"5\"\nG2: \"true\"\nA3: \"Linear\"\nB3: \"Jackson Lee\"\nC3: \"jackson@example.com\"\nD3: \"Active\"\nE3: \"18200\"\nF3: \"4\"\nG3: \"true\"\nA4: \"Notion\"\nB4: \"Sophia Brown\"\nC4: \"sophia@example.com\"\nD4: \"Onboarding\"\nE4: \"12800\"\nF4: \"5\"\nG4: \"true\"\nA5: \"Vercel\"\nB5: \"Noah Williams\"\nC5: \"noah@example.com\"\nD5: \"Active\"\nE5: \"32400\"\nF5: \"5\"\nG5: \"true\"\nA6: \"Figma\"\nB6: \"Emma Davis\"\nC6: \"emma@example.com\"\nD6: \"Active\"\nE6: \"28600\"\nF6: \"4\"\nG6: \"true\"\nA7: \"Arc\"\nB7: \"Liam Wilson\"\nC7: \"liam@example.com\"\nD7: \"Paused\"\nE7: \"8400\"\nF7: \"3\"\nG7: \"false\"\nA8: \"Framer\"\nB8: \"Isabella Moore\"\nC8: \"isabella@example.com\"\nD8: \"Onboarding\"\nE8: \"15600\"\nF8: \"4\"\nG8: \"true\"\nA9: \"Raycast\"\nB9: \"James Taylor\"\nC9: \"james@example.com\"\nD9: \"Active\"\nE9: \"9600\"\nF9: \"5\"\nG9: \"true\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\ncolor: \"#607a63\"\n\nA2:A9\nbold: true\n\nC2:C9\ncolor: \"#87938b\"\n\nD2:D9\ntype: \"pill\"\n\nE2:E9\ntype: \"currency\"\nalign: \"right\"\n\nF2:F9\ntype: \"rating\"\n\nG2:G9\ntype: \"checkbox\"\nalign: \"center\"\n\n---\n\n# Table: \"Orders\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Order\"\nB1: \"Customer\"\nC1: \"Amount\"\nD1: \"Paid\"\nA2: \"#1042\"\nB2: \"Acme Studio\"\nC2: \"12500\"\nD2: \"true\"\nA3: \"#1043\"\nB3: \"Linear\"\nC3: \"8400\"\nD3: \"false\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\n\nC2:C30\ntype: \"currency\"\n\nD2:D30\ntype: \"checkbox\"\n"}</script><script type="module">const modules={};
+<main><span hidden id="saveStatus"></span><section class="heading"><div class="name"><span hidden id="dirty" role="status" aria-label="Unsaved edits" title="Unsaved edits"></span><input id="title" aria-label="Workbook title" value="Customer operations"></div><div class="actions"><button id="identity" data-server>Sign in</button><button id="server-files" data-server>Files</button><button id="server-save" data-server>Save</button><button id="share" data-server class="primary">Share</button><button id="comments" data-server hidden>Comments</button><button id="app-info">App</button><button id="cloud">☁ Files</button></div></section>
+<input type="file" id="file" accept=".md,.txt" hidden>
+<div class="toolbar">
+<select id="mode" aria-label="View"><option value="grid">Grid</option><option value="preview">Preview</option><option value="source">Source</option></select>
+<button id="import" title="Import Markdown">↥</button>
+<input id="search" type="search" placeholder="Search" aria-label="Search">
+<button id="extend" title="Select range" aria-expanded="false">▣</button>
+<select id="zoom" aria-label="Grid zoom"></select>
+<button id="undo" title="Undo (⌘Z)">↶</button><button id="redo" title="Redo (⌘⇧Z)">↷</button><i></i><button data-format="bold" title="Bold"><b>B</b></button><button data-format="italic" title="Italic"><em>I</em></button><button data-format="underline" title="Underline"><u>U</u></button><i></i><label title="Text color" class="color">A<input id="textColor" type="color" value="#263b35" aria-label="Text color"></label><label title="Cell fill" class="color">▨<input id="fillColor" type="color" value="#e4f2e9" aria-label="Cell fill"></label><i></i><select id="cellType" aria-label="Cell display"><option value="text">Plain text</option><option value="email">Email</option><option value="phone">Phone</option><option value="date">Date</option><option value="time">Time</option><option value="duration">Duration</option><option value="dates">Date range</option><option value="number">Number</option><option value="currency">Currency (€)</option><option value="percent">Percent</option><option value="pill">Tag</option><option value="rating">Rating</option><option value="checkbox">Checkbox</option></select><select id="align" aria-label="Text alignment"><option value="left">Align left</option><option value="center">Center</option><option value="right">Align right</option></select><button id="clearFormat" title="Clear formatting">Clear style</button><span class="toolbar-spacer"></span><button id="addRow">Append row</button><button id="addColumn">Append column</button></div>
+<div id="range-tools" hidden><input id="range-input" placeholder="A1:C5" aria-label="Selection range"><button data-dir="0,-1" aria-label="Extend left">←</button><button data-dir="-1,0" aria-label="Extend up">↑</button><button data-dir="1,0" aria-label="Extend down">↓</button><button data-dir="0,1" aria-label="Extend right">→</button></div><div class="formula"><input id="address" aria-label="Selected cell or range" value="A1"><span>ƒx</span><input id="formula" data-cell-editor-launcher aria-label="Cell value" placeholder="Select a cell to start editing"></div>
+<div id="canvas" tabindex="0" aria-label="Spreadsheet"></div><div class="sheetbar"><div id="sheets"></div><button id="addSheet" title="Add sheet">＋</button><span class="sheet-hint">Double-click a tab to rename</span></div></main><div id="toast" role="status"></div><script type="application/json" id="workbook-data">{"format":1,"id":"1a9b437a-fbce-4e41-b888-8c2c69811ad8","engine":"1.3.0","markdown":"---\ntitle: \"Customer operations\"\nformat: table/1\n---\n\n# Table: \"Customers\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Company\"\nB1: \"Contact\"\nC1: \"Email\"\nD1: \"Status\"\nE1: \"Revenue\"\nF1: \"Health\"\nG1: \"Active\"\nA2: \"Acme Studio\"\nB2: \"Olivia Martin\"\nC2: \"olivia@example.com\"\nD2: \"Active\"\nE2: \"24500\"\nF2: \"5\"\nG2: \"true\"\nA3: \"Linear\"\nB3: \"Jackson Lee\"\nC3: \"jackson@example.com\"\nD3: \"Active\"\nE3: \"18200\"\nF3: \"4\"\nG3: \"true\"\nA4: \"Notion\"\nB4: \"Sophia Brown\"\nC4: \"sophia@example.com\"\nD4: \"Onboarding\"\nE4: \"12800\"\nF4: \"5\"\nG4: \"true\"\nA5: \"Vercel\"\nB5: \"Noah Williams\"\nC5: \"noah@example.com\"\nD5: \"Active\"\nE5: \"32400\"\nF5: \"5\"\nG5: \"true\"\nA6: \"Figma\"\nB6: \"Emma Davis\"\nC6: \"emma@example.com\"\nD6: \"Active\"\nE6: \"28600\"\nF6: \"4\"\nG6: \"true\"\nA7: \"Arc\"\nB7: \"Liam Wilson\"\nC7: \"liam@example.com\"\nD7: \"Paused\"\nE7: \"8400\"\nF7: \"3\"\nG7: \"false\"\nA8: \"Framer\"\nB8: \"Isabella Moore\"\nC8: \"isabella@example.com\"\nD8: \"Onboarding\"\nE8: \"15600\"\nF8: \"4\"\nG8: \"true\"\nA9: \"Raycast\"\nB9: \"James Taylor\"\nC9: \"james@example.com\"\nD9: \"Active\"\nE9: \"9600\"\nF9: \"5\"\nG9: \"true\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\ncolor: \"#607a63\"\n\nA2:A9\nbold: true\n\nC2:C9\ncolor: \"#87938b\"\n\nD2:D9\ntype: \"pill\"\n\nE2:E9\ntype: \"currency\"\nalign: \"right\"\n\nF2:F9\ntype: \"rating\"\n\nG2:G9\ntype: \"checkbox\"\nalign: \"center\"\n\n---\n\n# Table: \"Orders\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Order\"\nB1: \"Customer\"\nC1: \"Amount\"\nD1: \"Paid\"\nA2: \"#1042\"\nB2: \"Acme Studio\"\nC2: \"12500\"\nD2: \"true\"\nA3: \"#1043\"\nB3: \"Linear\"\nC3: \"8400\"\nD3: \"false\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\n\nC2:C30\ntype: \"currency\"\n\nD2:D30\ntype: \"checkbox\"\n"}</script><script type="module">const modules={};
 modules["model"]=await (async()=>{
 const col=n=>{let s='';for(;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};
 const pos=a=>{const m=/^([A-Z]+)([1-9]\d*)$/.exec(a);if(!m)throw Error('Invalid cell: '+a);return [Number(m[2]),[...m[1]].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)]};
@@ -395,7 +433,7 @@ function createCellEditor({canvas, onFinish}) {
   setLayoutHeight(window.innerHeight);
 
   return {
-    open({address, context, value, replace = false}) {
+    open({address, context, value, type, replace = false}) {
       if (session) finish(true, {focusGrid: false});
       clearTimeout(releaseTimer);
       const v = viewport();
@@ -407,6 +445,23 @@ function createCellEditor({canvas, onFinish}) {
       session = {address, context};
       label.textContent = 'Edit ' + address;
       input.value = value;
+      input.inputMode=type==='email'?'email':type==='phone'?'tel':'text';
+      input.placeholder=({date:'YYYY-MM-DD',time:'HH:MM',duration:'Hours:minutes:seconds',dates:'YYYY-MM-DD / YYYY-MM-DD',email:'name@example.com',phone:'+351 …'})[type]||'';
+      panel.querySelector('.pickers')?.remove();
+      if(['date','dates','time'].includes(type)){
+        const group=document.createElement('div');
+        group.className='pickers';
+        const values=value.split(' / ');
+        for(let i=0;i<(type==='dates'?2:1);i++){
+          const picker=document.createElement('input');
+          picker.type=type==='time'?'time':'date';
+          picker.setAttribute('aria-label',type==='dates'?(i?'End date':'Start date'):type);
+          picker.value=values[i]||'';
+          picker.onchange=()=>input.value=Array.from(group.children,p=>p.value).join(' / ');
+          group.append(picker);
+        }
+        panel.append(group);
+      }
       panel.hidden = false;
       updateViewport();
       focusWithoutScroll(input, canvas);
@@ -510,7 +565,7 @@ const methods={invite:'Specific people (email)',password:'Anyone with password',
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function mountSharing({getText,openText,dirtySource,onStatus,onAccess,toast,offline,selectedCell}) {
   const params=new URLSearchParams(location.search);let id=params.get('table'),doc=null,me={},busy=false,available=false;
-  if(offline){id=null;document.querySelectorAll('[data-server]').forEach(el=>el.hidden=true);}
+  if(offline){id=null;document.querySelectorAll('[data-server]').forEach(el=>el.hidden=el.id!=='share');}
   const localAccess=offline?.access;
   let blocked=!!id;
   const dialog=document.createElement('dialog');dialog.className='cloud-dialog sharing-dialog';document.body.append(dialog);
@@ -519,7 +574,7 @@ function mountSharing({getText,openText,dirtySource,onStatus,onAccess,toast,offl
   function frame(title,content){dialog.innerHTML=`<div class="cloud-heading"><h2>${esc(title)}</h2><button id="close-panel" aria-label="Close">×</button></div><p id="panel-message" role="status"></p>${content}`;$('#close-panel').onclick=()=>dialog.close();if(!dialog.open)dialog.showModal();}
   function message(s){if($('#panel-message'))$('#panel-message').textContent=s;else toast(s);}
   async function run(fn){if(busy)return;busy=true;dialog.setAttribute('aria-busy','true');try{await fn();}catch(e){message(e.message);}finally{busy=false;dialog.removeAttribute('aria-busy');}}
-  function status(){if(id){onStatus(blocked?'Access required':(getText()===doc?.markdown?'● Saved · ':'Unsaved edits · ')+(labels[doc?.access.role]||''));}document.querySelector('#server-save').hidden=!available;document.querySelector('#comments').hidden=!doc;document.querySelector('#share').hidden=!available;document.querySelector('#server-files').hidden=!available;document.querySelector('#identity').textContent=me.email||'Sign in';}
+  function status(){if(id){onStatus(blocked?'Access required':(getText()===doc?.markdown?'● Saved · ':'Unsaved edits · ')+(labels[doc?.access.role]||''));}document.querySelector('#server-save').hidden=!available;document.querySelector('#comments').hidden=!doc;document.querySelector('#share').hidden=false;document.querySelector('#server-files').hidden=!available;document.querySelector('#identity').textContent=me.email||'Sign in';}
   function adopt(next){doc=next;id=next.id;blocked=false;history.replaceState(null,'','?table='+id);openText(next.markdown);onAccess(next.access);status();}
   async function load(){adopt(await api('/docs/'+id));}
   function checkDraft(){if(dirtySource())throw Error('Apply your source changes first.');}
@@ -551,7 +606,7 @@ function mountSharing({getText,openText,dirtySource,onStatus,onAccess,toast,offl
   const bind=(id,fn)=>document.querySelector(id).onclick=()=>run(fn);
   bind('#identity',async()=>auth());bind('#share',share);bind('#server-save',save);bind('#server-files',files);bind('#comments',comments);
   window.addEventListener('beforeunload',e=>{if(doc&&getText()!==doc.markdown){e.preventDefault();e.returnValue='';}});
-  async function start(){try{await refreshMe();const fragment=new URLSearchParams(location.hash.slice(1));if(fragment.has('verify')){const [challenge,token]=fragment.get('verify').split('.');history.replaceState(null,'',location.pathname+location.search);await api('/auth/verify','POST',{challenge,token});await refreshMe();}if(id){if(fragment.has('access')){const token=fragment.get('access');history.replaceState(null,'',location.pathname+location.search);adopt(await api('/docs/'+id+'/unlock','POST',{token}));}else await load();}}catch(e){if(id){blocked=true;onAccess({role:null});auth();message(e.message);}else{document.querySelectorAll('[data-server]').forEach(el=>el.hidden=true);}}}
+  async function start(){try{await refreshMe();const fragment=new URLSearchParams(location.hash.slice(1));if(fragment.has('verify')){const [challenge,token]=fragment.get('verify').split('.');history.replaceState(null,'',location.pathname+location.search);await api('/auth/verify','POST',{challenge,token});await refreshMe();}if(id){if(fragment.has('access')){const token=fragment.get('access');history.replaceState(null,'',location.pathname+location.search);adopt(await api('/docs/'+id+'/unlock','POST',{token}));}else await load();}}catch(e){if(id){blocked=true;onAccess({role:null});auth();message(e.message);}else{document.querySelectorAll('[data-server]').forEach(el=>el.hidden=el.id!=='share');}}}
   if(!offline)start();
   if(offline){
     const button=document.querySelector('#share');button.hidden=false;
@@ -559,6 +614,7 @@ function mountSharing({getText,openText,dirtySource,onStatus,onAccess,toast,offl
   }
   return {
     changed:status,
+    connected:()=>available,
     info:()=>doc,
     previewMerge:async payload=>{
       const request=mergeRequest(payload),before=doc,target=id;
@@ -682,7 +738,7 @@ function compoundWorkbook(blocks,size){
 
 return {csv,xls};})();
 modules["portable"]=await (async()=>{
-const version='1.2.0';
+const version='1.3.0';
 const tag='<script type="application/json" id="workbook-data">';
 const stringify=v=>JSON.stringify(v).replaceAll('<','\\u003c');
 const b64=bytes=>{let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s);};
@@ -899,14 +955,15 @@ const localId=workbook?.id||crypto.randomUUID();
 const $=s=>document.querySelector(s),key='portotype-table-v3';let state;try{state=workbook?.markdown?parse(workbook.markdown):(!offline&&!hosted?JSON.parse(localStorage.getItem(key)):null)||seed()}catch{state=seed()}let active=0,view='grid',anchor=[2,1],end=[2,1],editing=false,undo=[],redo=[];const table=()=>state.tables[active],addr=p=>col(p[1])+p[0],range=()=>addr(anchor)===addr(end)?addr(anchor):addr(anchor)+':'+addr(end),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),2500)}
 let cloud,sharing;
-function save(){if(offline){$('#saveStatus').textContent='Unsaved edits · export HTML to save';return;}if(sharing?.active()){sharing.changed();return;}try{localStorage.setItem(key,JSON.stringify(state));$('#saveStatus').textContent='● Saved on this device'}catch{$('#saveStatus').textContent='Not saved — export a backup'}cloud?.changed()}
+let baseline=serialize(state);
+function save(){$("#dirty").hidden=serialize(state)===baseline;if(offline){$('#saveStatus').textContent='Unsaved edits · export HTML to save';return;}if(sharing?.active()){sharing.changed();return;}try{localStorage.setItem(key,JSON.stringify(state));$('#saveStatus').textContent='● Saved on this device'}catch{$('#saveStatus').textContent='Not saved — export a backup'}cloud?.changed()}
 function mutate(fn,refresh=render){const before=JSON.stringify(state),previousActive=active;fn();const error=sharing?.editError(JSON.parse(before),state);if(error){state=JSON.parse(before);active=previousActive;render();toast(error);return;}undo.push(before);if(undo.length>100)undo.shift();redo=[];save();refresh()}
 function history(back){let from=back?undo:redo,to=back?redo:undo;if(!from.length)return;const next=JSON.parse(from[from.length-1]);const error=sharing?.editError(state,next);if(error){toast(error);return;}to.push(JSON.stringify(state));state=JSON.parse(from.pop());active=Math.min(active,state.tables.length-1);save();render()}
 function formatted(v,s){if(v==null||v==='')return '';let type=s.type||s.render;if(type==='pill')return `<span class="pill" data-value="${esc(v)}">${esc(v)}</span>`;if(type==='rating'){let n=Math.max(0,Math.min(5,Number(v)||0));return `<span class="rating">${'★'.repeat(n)}<span style="opacity:.25">${'★'.repeat(5-n)}</span></span>`}if(type==='checkbox'||type==='boolean')return `<span class="check ${v==='true'?'checked':''}" role="checkbox" aria-checked="${v==='true'}">${v==='true'?'✓':''}</span>`;if(type==='currency'&&Number.isFinite(+v))return new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(+v);if(type==='number'&&Number.isFinite(+v))return new Intl.NumberFormat('en-IE').format(+v);if(type==='percent'&&Number.isFinite(+v))return (+v*100).toFixed(0)+'%';return esc(v)}
 function styling(s){let e=[];if(s.bold||s.fontWeight)e.push('font-weight:'+(s.bold?600:400));if(s.italic)e.push('font-style:italic');if(s.underline)e.push('text-decoration:underline');if(/^#[0-9a-f]{6}$/i.test(s.color||''))e.push('color:'+s.color);if(/^#[0-9a-f]{6}$/i.test(s.background||''))e.push('background-color:'+s.background);if(['left','center','right'].includes(s.align))e.push('text-align:'+s.align);return e.join(';')}
-function renderContent(){let t=table();$('#title').value=state.title;$('.breadcrumb b').textContent=state.title;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('selected',b.dataset.view===view));$('#sheets').innerHTML=state.tables.map((t,i)=>`<button class="${i===active?'active':''}" data-sheet="${i}">▦ &nbsp;${esc(t.name)}</button>`).join('');document.querySelectorAll('[data-sheet]').forEach(b=>{b.onclick=()=>{active=+b.dataset.sheet;anchor=end=[2,1];render()};b.ondblclick=()=>{if(sharing&&!sharing.canStructure())return;let n=prompt('Sheet name',table().name);if(n?.trim())mutate(()=>table().name=n.trim())}});$('.toolbar').style.display=view==='grid'?'flex':'none';$('.formula').style.display=view==='grid'?'flex':'none';if(view==='source'){ $('#canvas').innerHTML='<div class="source-wrap"><div class="source-top">Workbook Markdown · one address per cell · later range rules override earlier ones<button id="apply" class="primary">Apply changes</button></div><textarea class="source" aria-label="Markdown source" spellcheck="false"></textarea></div>';$('.source').value=serialize(state);$('#apply').onclick=()=>{try{let next=parse($('.source').value);mutate(()=>{state=next;active=Math.min(active,state.tables.length-1)});toast('Source applied')}catch(e){toast(e.message)}};return}if(view==='preview'){let coords=Object.keys(t.cells).map(pos),rows=Math.max(1,...coords.map(p=>p[0])),cols=Math.max(1,...coords.map(p=>p[1]));$('#canvas').innerHTML=`<div class="preview"><p>WORKBOOK / ${esc(state.title)}</p><h2>${esc(t.name)}</h2><table>${Array.from({length:rows},(_,r)=>'<tr>'+Array.from({length:cols},(_,c)=>{let a=col(c+1)+(r+1),s=styleFor(t,a);return `<${r?'td':'th'} style="${styling(s)}">${formatted(t.cells[a],s)}</${r?'td':'th'}>`}).join('')+'</tr>').join('')}</table></div>`;return}let scroll=[$('#canvas').scrollLeft,$('#canvas').scrollTop];let h='<table class="grid" role="grid"><thead><tr><th></th>';for(let c=1;c<=t.cols;c++)h+=`<th data-col="${c}">${col(c)}</th>`;h+='</tr></thead><tbody>';for(let r=1;r<=t.rows;r++){h+=`<tr><td class="row-number" data-row="${r}">${r}</td>`;for(let c=1;c<=t.cols;c++){let a=col(c)+r,s=styleFor(t,a);h+=`<td role="gridcell" data-cell="${a}" style="${styling(s)}" title="${esc(t.cells[a]||'')}">${formatted(t.cells[a],s)}</td>`}h+='</tr>'}$('#canvas').innerHTML=h+'</tbody></table>';$('#canvas').scrollLeft=scroll[0];$('#canvas').scrollTop=scroll[1];updateSelection();}
-function render(){renderContent();sharing?.refreshUI()}
-function updateSelection(){if(sharing)$('#formula').readOnly=!sharing.canCell(active,addr(anchor));let t=table(),b=bounds(range()),nums=[],count=0,q=$('#search').value.toLowerCase();document.querySelectorAll('[data-cell]').forEach(td=>{let [r,c]=pos(td.dataset.cell),sel=r>=b[0]&&r<=b[2]&&c>=b[1]&&c<=b[3],v=t.cells[td.dataset.cell];td.classList.toggle('selected',sel);td.setAttribute('aria-selected',String(sel));td.classList.toggle('current',td.dataset.cell===addr(anchor));td.classList.toggle('match',!!q&&String(v||'').toLowerCase().includes(q));if(sel&&v){count++;if(Number.isFinite(+v))nums.push(+v)}});$('#address').value=range();$('#formula').value=t.cells[addr(anchor)]||'';$('#selectionStatus').textContent=range()+' · '+((b[2]-b[0]+1)*(b[3]-b[1]+1))+' cells selected';$('#stats').textContent=count?'Count '+count+(nums.length?'   Sum '+nums.reduce((a,b)=>a+b,0).toLocaleString():''):'';let s=styleFor(t,addr(anchor));document.querySelectorAll('[data-format]').forEach(b=>b.classList.toggle('on',!!s[b.dataset.format]));$('#cellType').value=s.type||'text';$('#align').value=s.align||'left';$('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length}
+function renderContent(){let t=table();$('#title').value=state.title;$('#mode').value=view;$('.toolbar').dataset.mode=view;$('#range-tools').hidden=view!=='grid'||$('#extend').getAttribute('aria-expanded')!=='true';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('selected',b.dataset.view===view));$('#sheets').innerHTML=state.tables.map((t,i)=>`<button class="${i===active?'active':''}" data-sheet="${i}">▦ &nbsp;${esc(t.name)}</button>`).join('');document.querySelectorAll('[data-sheet]').forEach(b=>{b.onclick=()=>{active=+b.dataset.sheet;anchor=end=[2,1];render()};b.ondblclick=()=>{if(sharing&&!sharing.canStructure())return;let n=prompt('Sheet name',table().name);if(n?.trim())mutate(()=>table().name=n.trim())}});$('.formula').style.display=view==='grid'?'flex':'none';if(view==='source'){ $('#canvas').innerHTML='<div class="source-wrap"><div class="source-top">Workbook Markdown · one address per cell · later range rules override earlier ones<button id="apply" class="primary">Apply changes</button></div><textarea class="source" aria-label="Markdown source" spellcheck="false"></textarea></div>';$('.source').value=serialize(state);$('#apply').onclick=()=>{try{let next=parse($('.source').value);mutate(()=>{state=next;active=Math.min(active,state.tables.length-1)});toast('Source applied')}catch(e){toast(e.message)}};return}if(view==='preview'){let coords=Object.keys(t.cells).map(pos),rows=Math.max(1,...coords.map(p=>p[0])),cols=Math.max(1,...coords.map(p=>p[1]));$('#canvas').innerHTML=`<div class="preview"><p>WORKBOOK / ${esc(state.title)}</p><h2>${esc(t.name)}</h2><table>${Array.from({length:rows},(_,r)=>'<tr>'+Array.from({length:cols},(_,c)=>{let a=col(c+1)+(r+1),s=styleFor(t,a);return `<${r?'td':'th'} style="${styling(s)}">${formatted(t.cells[a],s)}</${r?'td':'th'}>`}).join('')+'</tr>').join('')}</table></div>`;return}let scroll=[$('#canvas').scrollLeft,$('#canvas').scrollTop];let h='<table class="grid" role="grid"><thead><tr><th></th>';for(let c=1;c<=t.cols;c++)h+=`<th data-col="${c}">${col(c)}</th>`;h+='</tr></thead><tbody>';for(let r=1;r<=t.rows;r++){h+=`<tr><td class="row-number" data-row="${r}">${r}</td>`;for(let c=1;c<=t.cols;c++){let a=col(c)+r,s=styleFor(t,a);h+=`<td role="gridcell" data-cell="${a}" style="${styling(s)}" title="${esc(t.cells[a]||'')}">${formatted(t.cells[a],s)}</td>`}h+='</tr>'}$('#canvas').innerHTML=h+'</tbody></table>';$('#canvas').scrollLeft=scroll[0];$('#canvas').scrollTop=scroll[1];updateSelection();}
+function render(){renderContent();filterRows();sharing?.refreshUI()}
+function updateSelection(){if(sharing)$('#formula').readOnly=!sharing.canCell(active,addr(anchor));let t=table(),b=bounds(range()),nums=[],count=0,q=$('#search').value.toLowerCase();document.querySelectorAll('[data-cell]').forEach(td=>{let [r,c]=pos(td.dataset.cell),sel=r>=b[0]&&r<=b[2]&&c>=b[1]&&c<=b[3],v=t.cells[td.dataset.cell];td.classList.toggle('selected',sel);td.setAttribute('aria-selected',String(sel));td.classList.toggle('current',td.dataset.cell===addr(anchor));if(sel&&v){count++;if(Number.isFinite(+v))nums.push(+v)}});$('#address').value=range();$('#formula').value=t.cells[addr(anchor)]||'';$('#range-input').value=range();let s=styleFor(t,addr(anchor));document.querySelectorAll('[data-format]').forEach(b=>b.classList.toggle('on',!!s[b.dataset.format]));$('#textColor').value=s.color||'#263b35';$('#fillColor').value=s.background||'#ffffff';$('#cellType').value=s.type||'text';$('#align').value=s.align||'left';$('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length}
 function select(p,extend=false){p=[Math.max(1,Math.min(table().rows,p[0])),Math.max(1,Math.min(table().cols,p[1]))];if(!extend)anchor=p;end=p;updateSelection()}
 // Editing leaves the grid DOM and scroll position intact. The separate editor
 // owns keyboard positioning; commits still go through the existing permissions.
@@ -926,6 +983,7 @@ const cellEditor = createCellEditor({
           cell.innerHTML = formatted(value, styleFor(target, address));
           cell.title = value;
         }
+        filterRows();
         updateSelection();
         sharing?.refreshUI();
       });
@@ -942,11 +1000,11 @@ function edit(first) {
   if (editing) { cellEditor.focus(); return; }
   if (!canvas.querySelector(`[data-cell="${address}"]`)) return;
   editing = true;
-  cellEditor.open({address, context: active, value: first === undefined ? table().cells[address] || '' : first, replace: first !== undefined});
+  cellEditor.open({type:styleFor(table(),address).type,address, context: active, value: first === undefined ? table().cells[address] || '' : first, replace: first !== undefined});
 }
 function format(settings) {
   mutate(() => table().rules.push({range: range(), settings}));
-  focusWithoutScroll(canvas, canvas);
+  if(!settings.color&&!settings.background)focusWithoutScroll(canvas, canvas);
 }
 
 let gesture = null;
@@ -1036,7 +1094,7 @@ $('#canvas').addEventListener('paste',e=>{if(editing||view!=='grid')return;e.pre
 $('#formula').addEventListener('pointerdown', event => { event.preventDefault(); edit(); });
 $('#formula').addEventListener('focus', () => { if (!editing) edit(); });
 $('#formula').onchange=e=>{let v=e.target.value;mutate(()=>table().cells[addr(anchor)]=v)};$('#address').onchange=e=>{try{let b=bounds(e.target.value.toUpperCase(),table().rows,table().cols);anchor=[b[0],b[1]];end=[b[2],b[3]];if(b[2]>table().rows||b[3]>table().cols)throw Error('Range is outside this sheet');updateSelection()}catch(err){anchor=end=[1,1];updateSelection();toast(err.message)}};
-$('#title').onchange=e=>mutate(()=>state.title=e.target.value||'Untitled workbook');$('#undo').onclick=()=>history(true);$('#redo').onclick=()=>history(false);document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>format({[b.dataset.format]:!styleFor(table(),addr(anchor))[b.dataset.format]}));$('#textColor').oninput=e=>format({color:e.target.value});$('#fillColor').oninput=e=>format({background:e.target.value});$('#cellType').onchange=e=>format({type:e.target.value});$('#align').onchange=e=>format({align:e.target.value});$('#clearFormat').onclick=()=>format({bold:false,italic:false,underline:false,color:'#243a33',background:'#ffffff',align:'left',type:'text'});$('#addRow').onclick=()=>{if(table().rows<1000)mutate(()=>table().rows++)};$('#addColumn').onclick=()=>{if(table().cols<100)mutate(()=>table().cols++)};$('#addSheet').onclick=()=>mutate(()=>{state.tables.push({name:'Sheet '+(state.tables.length+1),cells:{},rules:[],rows:30,cols:10});active=state.tables.length-1;anchor=end=[1,1]});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(view==='source'&&$('.source')?.value!==serialize(state)&&!confirm('Discard unapplied source changes?'))return;view=b.dataset.view;render()});$('#search').oninput=()=>{if(view==='grid')updateSelection()};$('#import').onclick=()=>$('#file').click();$('#file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let next=parse(await f.text());mutate(()=>{state=next;active=0;anchor=end=[1,1];cloud?.detached()});toast('Workbook imported')}catch(err){toast(err.message)}e.target.value=''};render();
+$('#title').onchange=e=>mutate(()=>state.title=e.target.value||'Untitled workbook');$('#undo').onclick=()=>history(true);$('#redo').onclick=()=>history(false);document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>format({[b.dataset.format]:!styleFor(table(),addr(anchor))[b.dataset.format]}));$('#textColor').onchange=e=>format({color:e.target.value});$('#fillColor').onchange=e=>format({background:e.target.value});$('#cellType').onchange=e=>format({type:e.target.value});$('#align').onchange=e=>format({align:e.target.value});$('#clearFormat').onclick=()=>format({bold:false,italic:false,underline:false,color:'#243a33',background:'#ffffff',align:'left',type:'text'});$('#addRow').onclick=()=>{if(table().rows<1000)mutate(()=>table().rows++)};$('#addColumn').onclick=()=>{if(table().cols<100)mutate(()=>table().cols++)};$('#addSheet').onclick=()=>mutate(()=>{state.tables.push({name:'Sheet '+(state.tables.length+1),cells:{},rules:[],rows:30,cols:10});active=state.tables.length-1;anchor=end=[1,1]});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(view==='source'&&$('.source')?.value!==serialize(state)&&!confirm('Discard unapplied source changes?'))return;view=b.dataset.view;render()});$('#search').oninput=filterRows;$('#import').onclick=()=>$('#file').click();$('#file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let next=parse(await f.text());mutate(()=>{state=next;active=0;anchor=end=[1,1];cloud?.detached()});toast('Workbook imported')}catch(err){toast(err.message)}e.target.value=''};render();
 
 cloud=mountCloud({
   getText:()=>serialize(state),
@@ -1051,10 +1109,10 @@ sharing=mountSharing({
  getText:()=>serialize(state),
  openText:text=>{state=parse(text);active=0;anchor=end=[1,1];undo=[];redo=[];view='grid';cloud?.detached();render();},
  dirtySource:()=>view==='source'&&$('.source')?.value!==serialize(state),
- onStatus:text=>$('#saveStatus').textContent=text,
+ onStatus:text=>{$('#saveStatus').textContent=text;$('#dirty').hidden=!text.includes('Unsaved')&& !text.includes('Unsaved edits');},
  onAccess:()=>render(),toast
 });
-$('#app-info').textContent='App · v'+version;
+$('#app-info').textContent='App v'+version;
 const filePanel=document.createElement('dialog');
 filePanel.className='cloud-dialog';document.body.append(filePanel);
 let filePanelBusy=false;
@@ -1076,14 +1134,14 @@ function panelAction(selector,fn){
   };
 }
 function safeName(title){return title.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim()||'Workbook';}
-async function saveHTML(payload,protect,password){
+async function saveHTML(payload,protect,password,runtime=template){
   const originalMarkdown=payload.markdown;
   if(protect){
     password??=await askPassword('Set password for this HTML copy',true);
     if(!password)return false;
     payload=await seal({...payload,protected:true},password);
   }
-  download(safeName(parse(originalMarkdown).title)+'.html',new Blob([packageHTML(template,payload)],{type:'text/html'}));
+  download(safeName(parse(originalMarkdown).title)+'.html',new Blob([packageHTML(runtime,payload)],{type:'text/html'}));
   return true;
 }
 function filePayload(){
@@ -1094,13 +1152,17 @@ function filePayload(){
     policyVersion:doc?.policyVersion??workbook?.policyVersion,access:doc?.access??workbook?.access,
     protected:!!(doc?.protected||workbook?.protected),markdown:serialize(state)};
 }
-$('#export').onclick=()=>{
+const manageSharing=$('#share').onclick;
+$('#share').onclick=()=>{
   if(view==='source' && $('.source')?.value!==serialize(state)){toast('Apply your source changes before exporting.');return;}
   if(hosted&&!sharing.info()){toast('Unlock the workbook first.');return;}
   const payload=filePayload();
-  showFilePanel('Export workbook','<p>HTML includes the editor for offline use. CSV exports the active sheet. Excel exports every sheet.</p><label><input type="checkbox" id="protect-copy"> Password-protect HTML</label><div class="panel-actions"><button id="as-html">HTML workbook</button><button id="as-csv">CSV</button><button id="as-xls">Excel (.xls)</button><button id="as-md">Markdown</button></div><small>CSV, Excel and Markdown are unencrypted data exports.</small>');
+  const doc=sharing.info();
+  const status=doc?'Connected to '+esc(location.host)+'. Save updates the shared workbook.': 'This workbook runs in your browser. It is not connected to cloud sharing. Export a copy before closing or reloading to keep your edits.';
+  showFilePanel('Share','<p>'+status+'</p>'+(sharing.connected()?'<button id="manage">Manage online sharing</button>':'')+'<details><summary>Online sharing and setup</summary><p>Host the <a target="_blank" rel="noopener" href="https://github.com/portotype/tables#deploy-on-a-vps-or-your-own-machine">Table server</a>, open its address, import your Markdown export and Save. The main Table service has no address yet.</p><p>Grant access to everyone, specific verified emails, people listed in an email column, password holders or anyone with a secret link. Matching grants add up.</p><ul><li>Nothing adds no access.</li><li>View everything includes every record.</li><li>Comment adds discussion.</li><li>Own records lets you see and edit rows matching your verified email.</li><li>Edit data covers all records except headers and ownership columns.</li><li>Manage also allows structure, formatting and sharing changes.</li></ul></details><h3>Export a copy</h3><p>Anyone with the file can open it. Add a password to encrypt the HTML. There is no recovery. Revoking online access cannot recall a copy.</p><p>HTML includes the editor for offline use. CSV exports the active sheet. Excel exports every sheet.</p><label><input type="checkbox" id="protect-copy"> Password-protect HTML</label><div class="panel-actions"><button id="as-html">HTML workbook</button><button id="as-csv">CSV</button><button id="as-xls">Excel (.xls)</button><button id="as-md">Markdown</button></div><small>CSV, Excel and Markdown are unencrypted data exports.</small>');
+  if($('#manage'))$('#manage').onclick=()=>{filePanel.close();manageSharing();};
   const protection=$('#protect-copy');protection.checked=payload.protected;protection.disabled=payload.protected;
-  panelAction('#as-html',async()=>{if(await saveHTML(payload,protection.checked))filePanel.close();});
+  panelAction('#as-html',async()=>{if(await saveHTML(payload,protection.checked)){if(!doc){baseline=payload.markdown;$("#dirty").hidden=true;}filePanel.close();}});
   panelAction('#as-csv',()=>download(safeName(table().name)+'.csv',new Blob([csv(table())],{type:'text/csv;charset=utf-8'})));
   panelAction('#as-xls',()=>download(safeName(state.title)+'.xls',xls(state)));
   panelAction('#as-md',()=>download(safeName(state.title)+'.md',new Blob([payload.markdown],{type:'text/markdown'})));
@@ -1120,9 +1182,27 @@ async function readCopy(file){
 }
 $('#app-info').onclick=async()=>{
   const doc=sharing.info();
-  showFilePanel('App · editor '+version,'<p>This file includes its own editor. To upgrade a downloaded workbook, open the latest hosted editor and choose its HTML file here. The original file is preserved.</p><label>Downloaded workbook<input type="file" id="app-copy" accept=".html,text/html"></label><div class="panel-actions"><button id="upgrade-copy">Save with this editor</button>'+(doc?'<button id="merge-copy">Merge into this workbook</button>':'')+(doc?.access.role==='owner'?'<button id="upgrade-host">Check for editor update</button>':'')+'</div>');
+  showFilePanel('App v'+version,'<p><strong>This file includes both the data and its own editor app</strong>, in version v'+version+'.</p><ul><li><button id="latest">Check latest version online</button> <a href="https://berto.com/table/" target="_blank" rel="noopener">Open latest editor</a></li><li>Choose a newer document to export your current data with its published editor. Online verification is required.</li><li>Offline, open the trusted newer document first. Choose your older file here and save it with this editor.</li></ul><label>Downloaded workbook<input type="file" id="app-copy" accept=".html,text/html"></label><div class="panel-actions"><button id="from-newer">Use newer editor</button><button id="upgrade-copy">Save with this editor</button>'+(doc?'<button id="merge-copy">Merge into this workbook</button>':'')+(doc?.access.role==='owner'?'<button id="upgrade-host">Check for editor update</button>':'')+'</div>');
+  panelAction('#latest',async()=>{
+    const response=await fetch('https://raw.githubusercontent.com/berto/berto.com/HEAD/table/index.html',{cache:'no-store'});
+    const latest=(await response.text()).match(/"engine":"([\d.]+)"/)?.[1];
+    if(!latest)throw Error('Could not check the public release. Open the latest editor above.');
+    filePanel.querySelector('[role=status]').textContent=latest.localeCompare(version,undefined,{numeric:true})>0?'Update available · v'+latest:'Current public release · v'+latest;
+  });
   const read=()=>readCopy($('#app-copy').files[0]);
-  panelAction('#upgrade-copy',async()=>{const copy=await read();if(!copy)return;const updated={...copy.payload,engine:version};if(await saveHTML(updated,updated.protected||!!copy.password,copy.password))filePanel.close();});
+  panelAction('#from-newer',async()=>{
+    if(view==='source'&&$('.source').value!==serialize(state))throw Error('Apply source edits first.');
+    const copy=await read();if(!copy)return;
+    const next=copy.payload.engine;
+    if(!next||next.localeCompare(version,undefined,{numeric:true})<=0)throw Error('Choose a document with a newer editor.');
+    // Use only the public runtime, never executable code from a selected file.
+    const response=await fetch('https://raw.githubusercontent.com/berto/berto.com/HEAD/table/index.html',{cache:'no-store'});
+    const runtime=await response.text();
+    if(!response.ok||runtime.match(/"engine":"([\d.]+)"/)?.[1]!==next)throw Error('This version could not be verified. Open the trusted newer editor instead.');
+    const payload={...filePayload(),engine:next};
+    if(await saveHTML(payload,payload.protected,undefined,runtime))filePanel.close();
+  });
+  panelAction('#upgrade-copy',async()=>{const copy=await read();if(!copy)return;if((copy.payload.engine||"0").localeCompare(version,undefined,{numeric:true})>0)throw Error("Open the newer document and select this workbook there.");const updated={...copy.payload,engine:version};if(await saveHTML(updated,updated.protected||!!copy.password,copy.password))filePanel.close();});
   if(doc)panelAction('#merge-copy',async()=>{
     const copy=await read();if(!copy)return;
     const preview=await sharing.previewMerge(copy.payload);
@@ -1137,6 +1217,97 @@ $('#app-info').onclick=async()=>{
     if(confirm('Update this workbook to editor '+latest.version+'?')){await sharing.updateEngine();location.reload();}
   });
 };
-if(offline){$('#saveStatus').textContent='Demo · Export HTML to keep edits';$('#cloud').hidden=true;sharing.refreshUI();}
+if(offline){$('#saveStatus').textContent='Offline workbook · export HTML to save edits';$('#cloud').hidden=true;sharing.refreshUI();}
+
+function filterRows(){
+  if(view!=='grid')return;
+  const tokens=s=>s.normalize('NFKC').toLocaleLowerCase().match(/[\p{L}\p{M}]+|\p{N}+/gu)||[];
+  const terms=tokens($('#search').value);
+  let first=null;
+  for(const row of canvas.querySelectorAll('tbody tr')){
+    const number=Number(row.cells[0].dataset.row);
+    if(number===1)continue;
+    const words=new Set();
+    if(terms.length)for(const cell of row.querySelectorAll('[data-cell]')){
+      for(const token of tokens(table().cells[cell.dataset.cell]||''))words.add(token);
+    }
+    row.hidden=!terms.every(term=>words.has(term));
+    if(!row.hidden)first??=number;
+  }
+  if(canvas.querySelector('[data-cell="'+addr(anchor)+'"]')?.parentElement.hidden)select([first||1,anchor[1]]);
+  $('#search').setAttribute('aria-description',first?'All words must match':'No matching records');
+}
+$('#mode').onchange=e=>{
+  if(view==='source'&&$('.source').value!==serialize(state)&&!confirm('Discard unapplied changes?')){e.target.value=view;return;}
+  view=e.target.value;render();
+};
+$('#extend').onclick=()=>{
+  const tools=$('#range-tools');
+  tools.hidden=!tools.hidden;
+  $('#extend').setAttribute('aria-expanded',String(!tools.hidden));
+};
+$('#range-input').onchange=e=>{
+  $('#address').value=e.target.value;
+  $('#address').dispatchEvent(new Event('change'));
+};
+document.querySelectorAll('[data-dir]').forEach(button=>button.onclick=()=>{
+  const [r,c]=button.dataset.dir.split(',').map(Number);
+  select([end[0]+r,end[1]+c],true);
+});
+const zoom=$('#zoom');
+for(let n=50;n<=200;n+=5)zoom.add(new Option(n+'%',n,false,n===100));
+function setZoom(n){
+  zoom.value=Math.min(200,Math.max(50,Math.round(n/5)*5));
+  canvas.style.setProperty('--scale',zoom.value/100);
+}
+zoom.onchange=()=>setZoom(+zoom.value);
+let pinch;
+function distance(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);}
+canvas.addEventListener('touchstart',e=>{
+  if(view==='grid'&&e.touches.length===2){
+    e.preventDefault();pinch={distance:distance(e.touches),scale:+zoom.value};
+  }
+},{passive:false});
+canvas.addEventListener('touchmove',e=>{
+  if(pinch&&e.touches.length===2){e.preventDefault();setZoom(pinch.scale*distance(e.touches)/pinch.distance);}
+},{passive:false});
+for(const event of ['touchend','touchcancel'])canvas.addEventListener(event,()=>pinch=null);
+const toolbar=$('.toolbar'),tips=document.createElement('div');
+tips.id='tips';tips.setAttribute('aria-hidden','true');document.body.append(tips);
+let hideTips;
+toolbar.onscroll=()=>{
+  if(!matchMedia('(pointer:coarse)').matches)return;
+  tips.replaceChildren();
+  const edges=[0,0,0];
+  for(const item of toolbar.querySelectorAll('button,label,select,#search')){
+    const box=item.getBoundingClientRect(),center=box.left+box.width/2;
+    if(!box.width||center<0||center>innerWidth)continue;
+    const tip=document.createElement('span');
+    tip.textContent=(item.title||item.getAttribute('aria-label')||item.textContent).split(' (')[0];
+    tips.append(tip);
+    const x=Math.max(2,Math.min(center-tip.offsetWidth/2,innerWidth-tip.offsetWidth-2));
+    const lane=Math.max(0,edges.findIndex(edge=>edge<=x));
+    edges[lane]=x+tip.offsetWidth+2;
+    tip.style.left=x+'px';tip.style.top=Math.max(0,box.top-21*(lane+1))+'px';
+  }
+  clearTimeout(hideTips);hideTips=setTimeout(()=>tips.replaceChildren(),420);
+};
+
+// Confirm the chosen color explicitly, even when reusing the same swatch.
+for(const [id,key] of [['textColor','color'],['fillColor','background']]){
+  const control=$('#'+id);
+  control.onclick=event=>{
+    event.preventDefault();
+    showFilePanel(control.getAttribute('aria-label')+' · '+range(),'<input type="color" id="picked-color" aria-label="Custom color"><div class="palette"></div><button id="apply-color" class="primary">Apply color</button>');
+    const picker=$('#picked-color');picker.value=control.value;
+    const apply=color=>{filePanel.close();format({[key]:color});};
+    for(const color of ['#263b35','#ffffff','#e34545','#ffb547','#ffe58a','#45a879','#2684ff','#9559cd']){
+      const swatch=document.createElement('button');
+      swatch.style.background=color;swatch.setAttribute('aria-label',color);
+      swatch.onclick=()=>apply(color);$('.palette').append(swatch);
+    }
+    $('#apply-color').onclick=()=>apply(picker.value);
+  };
+}
 
 return {};})();</script></body></html>
