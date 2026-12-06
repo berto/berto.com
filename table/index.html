@@ -106,9 +106,18 @@ html,body{overflow:hidden}
 .cell-editor .pickers{grid-column:1/-1;display:flex;gap:6px}
 .cell-editor .pickers input{min-width:0;flex:1;font-size:16px}
 .heading,.toolbar,.formula,.sheetbar,#range-tools{touch-action:pan-x pan-y}
-.palette{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
-.palette button{width:34px;height:34px;border:1px solid #ccc}
-#picked-color{width:100%;height:44px}
+#text-tools{display:flex;align-items:center;gap:6px;padding:5px 10px;touch-action:pan-x pan-y}
+#text-tools button{min-width:36px}
+#text-tools select{font-size:16px;border:1px solid var(--line);border-radius:6px;background:white;padding:6px 8px}
+#text-tools button.on,.color-targets button[aria-pressed="true"]{background:#dfede3;color:var(--green)}
+#controls:has(.toolbar:not([data-mode=grid])) #text-tools{display:none}
+.color-targets{display:flex;gap:6px;margin-top:12px}
+.palette{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.palette button{width:36px;height:36px;border:1px solid #aeb9b1;padding:0}
+.palette button.no-color{background:linear-gradient(135deg,#fff 47%,#d63232 48% 52%,#fff 53%)}
+.palette button[aria-pressed="true"]{outline:2px solid var(--green);outline-offset:2px}
+.custom-color{display:inline-flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+#picked-color{width:31px;height:27px;padding:0;border:0;background:none;cursor:pointer}
 
 #controls{flex:none;background:white;z-index:10}
 #dirty{display:inline-block;margin-left:6px;vertical-align:middle;box-shadow:0 0 0 1px white}
@@ -136,25 +145,54 @@ html,body{overflow:hidden}
 .file-section .saved{color:#66716b}
 .exports{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 #canvas{min-height:0;overscroll-behavior:auto}
-@media(pointer:coarse){
-  /* The canvas is the only scroll surface for the spreadsheet. Native pan and
-     edge bounce carry the cells and both rulers together; the page stays put. */
-  html,body{width:100%;height:100%;overflow:hidden;overflow-anchor:none}
-  body{height:100svh}
-  .grid th,.grid .row-number,.grid tbody tr:first-child td{position:relative;inset:auto;z-index:auto}
-}
-</style></head><body>
-<main><div id="controls"><span hidden id="saveStatus"></span><section class="heading"><div class="name"><input id="title" aria-label="Workbook title" value="Customer operations"></div><div class="actions"><button id="identity" data-server>Sign in</button><button id="server-files" data-server>Files</button><button id="server-save" data-server>Save</button><button id="share" data-server class="primary">Share<span hidden id="dirty" role="status" aria-label="Unsaved edits" title="Unsaved edits"></span></button><button id="comments" data-server hidden>Comments</button><button id="app-info">App</button><button id="cloud">☁ Files</button></div></section>
-<input type="file" id="file" accept=".md,.txt" hidden>
-<div class="sheetbar"><div class="sheet-strip"><div id="sheets"></div><button id="addSheet" aria-label="Add sheet" title="Add sheet">＋</button></div><div class="query"><input id="search" type="search" placeholder="Search" aria-label="Search"><button hidden id="reset-search" aria-label="Clear search">×</button></div></div><div class="toolbar-wrap"><div class="toolbar"><button id="view-menu" popovertarget="view-options">View</button>
+/* Share and Search start on the same column at any supported size. */
+#controls{--commands-width:clamp(164px,36vw,220px)}
+.heading,.sheetbar{display:grid;grid-template-columns:minmax(0,1fr) var(--commands-width);padding-inline:12px;gap:6px}
+.heading .actions{width:100%;min-width:0;flex-wrap:nowrap;justify-content:space-between}
+.heading .actions button{white-space:nowrap}
+.heading .name{min-width:0}
+.sheet-strip{width:100%}
+.query{width:100%;margin:0;padding:0}
+.query input{width:100%}
+#reset-search{right:1px}
 
-<button id="import" title="Import Markdown">↥</button>
+@media(pointer:coarse){
+  /* Safari must scroll the real document to manage its own browser chrome.
+     Only the grid's horizontal overflow has a separate scroll surface. */
+  html,body{height:auto;overflow:visible}
+  body{display:block;position:static;inset:auto;min-height:100vh}
+  body>main{display:block;width:100%}
+  #controls{position:sticky;top:0}
+  #canvas{width:100%;overflow-x:auto;overflow-y:hidden;touch-action:auto}
+  .grid th,.grid .row-number,.grid tbody tr:first-child td{position:relative;inset:auto;z-index:auto}
+  .source-wrap{height:70svh}
+}
+
+mark.search-hit{background:#ffdf77;color:inherit;border-radius:2px}
+
+.workbook-preview{min-height:180px;padding:24px 12px;color:#425650}
+.preview-share{position:fixed;inset:0;margin:auto;width:min(640px,94vw);max-height:85dvh;border:1px solid var(--line);border-radius:14px;padding:22px;color:#243a33;background:white;box-shadow:0 20px 90px #1234}
+.preview-share::backdrop{background:#17332655}
+.preview-share:not(:popover-open){display:none}
+@supports not selector(:popover-open){.preview-share{display:none}}
+.preview-status{margin-block:8px}
+#preview-alert{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:6px;border-radius:50%;background:#ffe0a2;color:#583404;font-size:12px;font-weight:700}
+body:not([data-editor-ready]) #controls :is(.toolbar,.sheetbar) :is(button,input,select),body:not([data-editor-ready]) #app-info{pointer-events:none;opacity:.65}
+body:not([data-editor-ready]) #share{opacity:1;pointer-events:auto}
+.share-tools{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+</style></head><body>
+<main><div id="controls"><span hidden id="saveStatus"></span><section class="heading"><div class="name"><input id="title" aria-label="Workbook title" value="Workbook" readonly></div><div class="actions"><button id="share" type="button" class="primary" popovertarget="readonly-share">Share<span id="preview-alert" aria-label="Workbook preview" title="Workbook preview">!</span><span hidden id="dirty" role="status" aria-label="Unsaved edits" title="Unsaved edits"></span></button><button id="app-info" aria-disabled="true">v1.4.2</button></div></section>
+<input type="file" id="file" accept=".md,.txt" hidden>
+<div class="sheetbar" inert><div class="sheet-strip"><div id="sheets"></div><button id="addSheet" aria-label="Add sheet" title="Add sheet">＋</button></div><div class="query"><input id="search" type="search" placeholder="Search" aria-label="Search"><button hidden id="reset-search" aria-label="Clear search">×</button></div></div><div class="toolbar-wrap" inert><div class="toolbar"><button id="view-menu" popovertarget="view-options">View</button>
+
+<button id="import" title="Import Markdown">Import</button>
 
 <button id="extend" title="Select range" aria-expanded="false"><span id="range-label"></span></button><button id="edit-selected" title="Edit cells">Edit</button><button id="delete-selected" title="Clear values">Delete</button>
 
-<button id="undo" title="Undo (⌘Z)">↶</button><button id="redo" title="Redo (⌘⇧Z)">↷</button><i></i><button data-format="bold" title="Bold"><b>B</b></button><button data-format="italic" title="Italic"><em>I</em></button><button data-format="underline" title="Underline"><u>U</u></button><i></i><label title="Text color" class="color">A<input id="textColor" type="color" value="#263b35" aria-label="Text color"></label><label title="Cell fill" class="color">▨<input id="fillColor" type="color" value="#e4f2e9" aria-label="Cell fill"></label><i></i><select id="cellType" aria-label="Cell display"><option value="text">Plain text</option><option value="email">Email</option><option value="phone">Phone</option><option value="date">Date</option><option value="time">Time</option><option value="duration">Duration</option><option value="dates">Date range</option><option value="number">Number</option><option value="currency">Currency (€)</option><option value="percent">Percent</option><option value="pill">Tag</option><option value="rating">Rating</option><option value="checkbox">Checkbox</option></select><select id="align" aria-label="Text alignment"><option value="left">Align left</option><option value="center">Center</option><option value="right">Align right</option></select><button id="clearFormat" title="Clear formatting">Clear style</button><span class="toolbar-spacer"></span><button id="addRow">Append row</button><button id="addColumn">Append column</button></div></div>
-<div id="range-tools" hidden><input id="range-input" placeholder="A1:C5" aria-label="Selection range"><button data-dir="0,-1" aria-label="Extend left">←</button><button data-dir="-1,0" aria-label="Extend up">↑</button><button data-dir="1,0" aria-label="Extend down">↓</button><button data-dir="0,1" aria-label="Extend right">→</button></div></div><div popover id="view-options"><label>Display <select id="mode" aria-label="View"><option value="grid">Grid</option><option value="preview">Preview</option><option value="source">Source</option></select></label><label><input id="manual" type="checkbox"> Enable manual zoom</label><label>Grid zoom <select id="zoom" aria-label="Grid zoom"></select></label></div><div hidden class="formula"><input id="address" aria-label="Selected cell or range" value="A1"><span>ƒx</span><input id="formula" data-cell-editor-launcher aria-label="Cell value" placeholder="Select a cell to start editing"></div>
-<div id="canvas" tabindex="0" aria-label="Spreadsheet"></div></main><div id="toast" role="status"></div><script type="application/json" id="workbook-data">{"format":1,"savedAt":"2026-12-06T00:51:43.436Z","id":"6f8c344a-2625-4b0c-bf32-6d9b3f7ad60b","engine":"1.4.1","markdown":"---\ntitle: \"Customer operations\"\nformat: table/1\n---\n\n# Table: \"Customers\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Company\"\nB1: \"Contact\"\nC1: \"Email\"\nD1: \"Status\"\nE1: \"Revenue\"\nF1: \"Health\"\nG1: \"Active\"\nA2: \"Acme Studio\"\nB2: \"Olivia Martin\"\nC2: \"olivia@example.com\"\nD2: \"Active\"\nE2: \"24500\"\nF2: \"5\"\nG2: \"true\"\nA3: \"Linear\"\nB3: \"Jackson Lee\"\nC3: \"jackson@example.com\"\nD3: \"Active\"\nE3: \"18200\"\nF3: \"4\"\nG3: \"true\"\nA4: \"Notion\"\nB4: \"Sophia Brown\"\nC4: \"sophia@example.com\"\nD4: \"Onboarding\"\nE4: \"12800\"\nF4: \"5\"\nG4: \"true\"\nA5: \"Vercel\"\nB5: \"Noah Williams\"\nC5: \"noah@example.com\"\nD5: \"Active\"\nE5: \"32400\"\nF5: \"5\"\nG5: \"true\"\nA6: \"Figma\"\nB6: \"Emma Davis\"\nC6: \"emma@example.com\"\nD6: \"Active\"\nE6: \"28600\"\nF6: \"4\"\nG6: \"true\"\nA7: \"Arc\"\nB7: \"Liam Wilson\"\nC7: \"liam@example.com\"\nD7: \"Paused\"\nE7: \"8400\"\nF7: \"3\"\nG7: \"false\"\nA8: \"Framer\"\nB8: \"Isabella Moore\"\nC8: \"isabella@example.com\"\nD8: \"Onboarding\"\nE8: \"15600\"\nF8: \"4\"\nG8: \"true\"\nA9: \"Raycast\"\nB9: \"James Taylor\"\nC9: \"james@example.com\"\nD9: \"Active\"\nE9: \"9600\"\nF9: \"5\"\nG9: \"true\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\ncolor: \"#607a63\"\n\nA2:A9\nbold: true\n\nC2:C9\ncolor: \"#87938b\"\n\nD2:D9\ntype: \"pill\"\n\nE2:E9\ntype: \"currency\"\nalign: \"right\"\n\nF2:F9\ntype: \"rating\"\n\nG2:G9\ntype: \"checkbox\"\nalign: \"center\"\n\n---\n\n# Table: \"Orders\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Order\"\nB1: \"Customer\"\nC1: \"Amount\"\nD1: \"Paid\"\nA2: \"#1042\"\nB2: \"Acme Studio\"\nC2: \"12500\"\nD2: \"true\"\nA3: \"#1043\"\nB3: \"Linear\"\nC3: \"8400\"\nD3: \"false\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\n\nC2:C30\ntype: \"currency\"\n\nD2:D30\ntype: \"checkbox\"\n"}</script><script type="module">const modules={};
+<button id="undo" title="Undo (⌘Z)">↶</button><button id="redo" title="Redo (⌘⇧Z)">↷</button><i></i><button type="button" id="text-format" title="Text formatting" aria-expanded="false" aria-controls="text-tools">Text</button><button type="button" id="colors" title="Text and background color">Colors</button><i></i><select id="cellType" aria-label="Cell display"><option value="text">Plain text</option><option value="email">Email</option><option value="phone">Phone</option><option value="date">Date</option><option value="time">Time</option><option value="duration">Duration</option><option value="dates">Date range</option><option value="number">Number</option><option value="currency">Currency (€)</option><option value="percent">Percent</option><option value="pill">Tag</option><option value="rating">Rating</option><option value="checkbox">Checkbox</option></select><button id="clearFormat" title="Clear formatting">Clear style</button><span class="toolbar-spacer"></span><button id="addRow">Append row</button><button id="addColumn">Append column</button></div></div>
+<div id="range-tools" hidden><input id="range-input" placeholder="A1:C5" aria-label="Selection range"><button data-dir="0,-1" aria-label="Extend left">←</button><button data-dir="-1,0" aria-label="Extend up">↑</button><button data-dir="1,0" aria-label="Extend down">↓</button><button data-dir="0,1" aria-label="Extend right">→</button></div><div id="text-tools" role="group" aria-label="Text formatting" hidden><button type="button" data-format="bold" title="Bold" aria-label="Bold" aria-pressed="false"><b>B</b></button><button type="button" data-format="italic" title="Italic" aria-label="Italic" aria-pressed="false"><em>I</em></button><button type="button" data-format="underline" title="Underline" aria-label="Underline" aria-pressed="false"><u>U</u></button><select id="align" aria-label="Text alignment"><option value="left">Align left</option><option value="center">Center</option><option value="right">Align right</option></select></div></div><div popover id="view-options"><label>Display <select id="mode" aria-label="View"><option value="grid">Grid</option><option value="preview">Preview</option><option value="source">Source</option></select></label><label><input id="manual" type="checkbox"> Enable manual zoom</label><label>Grid zoom <select id="zoom" aria-label="Grid zoom"></select></label></div><div hidden class="formula"><input id="address" aria-label="Selected cell or range" value="A1"><span>ƒx</span><input id="formula" data-cell-editor-launcher aria-label="Cell value" placeholder="Select a cell to start editing"></div>
+<div id="canvas" tabindex="0" aria-label="Spreadsheet"><section id="workbook-preview" class="workbook-preview" aria-label="Workbook preview"><p class="preview-message">This viewer is not displaying the workbook data. Open the HTML file in a browser that runs JavaScript to view or edit a copy.</p><p class="preview-status"><strong>File status</strong> · Read-only file saved locally</p></section></div></main>
+<div id="readonly-share" class="preview-share" popover><div class="cloud-heading"><h2>Share</h2><button type="button" popovertarget="readonly-share" popovertargetaction="hide" aria-label="Close">×</button></div><section class="file-section"><h3>File status</h3><strong>Read-only file saved locally</strong><p class="preview-message">This viewer is not displaying the workbook data. Open the HTML file in a browser that runs JavaScript to view or edit a copy.</p></section></div><div id="toast" role="status"></div><script type="application/json" id="workbook-data">{"format":1,"savedAt":"2026-12-06T00:51:43.436Z","id":"6f8c344a-2625-4b0c-bf32-6d9b3f7ad60b","engine":"1.4.2","markdown":"---\ntitle: \"Customer operations\"\nformat: table/1\n---\n\n# Table: \"Customers\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Company\"\nB1: \"Contact\"\nC1: \"Email\"\nD1: \"Status\"\nE1: \"Revenue\"\nF1: \"Health\"\nG1: \"Active\"\nA2: \"Acme Studio\"\nB2: \"Olivia Martin\"\nC2: \"olivia@example.com\"\nD2: \"Active\"\nE2: \"24500\"\nF2: \"5\"\nG2: \"true\"\nA3: \"Linear\"\nB3: \"Jackson Lee\"\nC3: \"jackson@example.com\"\nD3: \"Active\"\nE3: \"18200\"\nF3: \"4\"\nG3: \"true\"\nA4: \"Notion\"\nB4: \"Sophia Brown\"\nC4: \"sophia@example.com\"\nD4: \"Onboarding\"\nE4: \"12800\"\nF4: \"5\"\nG4: \"true\"\nA5: \"Vercel\"\nB5: \"Noah Williams\"\nC5: \"noah@example.com\"\nD5: \"Active\"\nE5: \"32400\"\nF5: \"5\"\nG5: \"true\"\nA6: \"Figma\"\nB6: \"Emma Davis\"\nC6: \"emma@example.com\"\nD6: \"Active\"\nE6: \"28600\"\nF6: \"4\"\nG6: \"true\"\nA7: \"Arc\"\nB7: \"Liam Wilson\"\nC7: \"liam@example.com\"\nD7: \"Paused\"\nE7: \"8400\"\nF7: \"3\"\nG7: \"false\"\nA8: \"Framer\"\nB8: \"Isabella Moore\"\nC8: \"isabella@example.com\"\nD8: \"Onboarding\"\nE8: \"15600\"\nF8: \"4\"\nG8: \"true\"\nA9: \"Raycast\"\nB9: \"James Taylor\"\nC9: \"james@example.com\"\nD9: \"Active\"\nE9: \"9600\"\nF9: \"5\"\nG9: \"true\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\ncolor: \"#607a63\"\n\nA2:A9\nbold: true\n\nC2:C9\ncolor: \"#87938b\"\n\nD2:D9\ntype: \"pill\"\n\nE2:E9\ntype: \"currency\"\nalign: \"right\"\n\nF2:F9\ntype: \"rating\"\n\nG2:G9\ntype: \"checkbox\"\nalign: \"center\"\n\n---\n\n# Table: \"Orders\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Order\"\nB1: \"Customer\"\nC1: \"Amount\"\nD1: \"Paid\"\nA2: \"#1042\"\nB2: \"Acme Studio\"\nC2: \"12500\"\nD2: \"true\"\nA3: \"#1043\"\nB3: \"Linear\"\nC3: \"8400\"\nD3: \"false\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\n\nC2:C30\ntype: \"currency\"\n\nD2:D30\ntype: \"checkbox\"\n"}</script><script type="module">const modules={};
 modules["model"]=await (async()=>{
 const col=n=>{let s='';for(;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};
 const pos=a=>{const m=/^([A-Z]+)([1-9]\d*)$/.exec(a);if(!m)throw Error('Invalid cell: '+a);return [Number(m[2]),[...m[1]].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)]};
@@ -314,11 +352,13 @@ function editorBounds(viewport, canvasRect) {
 
 function focusWithoutScroll(element, canvas) {
   const left = canvas.scrollLeft, top = canvas.scrollTop;
+  const pageX = window.scrollX, pageY = window.scrollY;
   element.focus({preventScroll: true});
   // Older engines can ignore preventScroll. This is a one-time focus repair,
   // never a scroll listener that would fight intentional panning.
   if (canvas.scrollLeft !== left) canvas.scrollLeft = left;
   if (canvas.scrollTop !== top) canvas.scrollTop = top;
+  if (window.scrollX !== pageX || window.scrollY !== pageY) window.scrollTo(pageX,pageY);
 }
 
 function createCellEditor({canvas, onFinish}) {
@@ -601,7 +641,7 @@ const methods={invite:'Specific people (email)',password:'Anyone with password',
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function mountSharing({getText,openText,dirtySource,onStatus,onAccess,toast,offline,selectedCell}) {
   const params=new URLSearchParams(location.search);let id=params.get('table'),doc=null,me={},busy=false,available=false;
-  if(offline){id=null;document.querySelectorAll('[data-server]').forEach(el=>el.hidden=el.id!=='share');}
+  if(offline)id=null;
   const localAccess=offline?.access;
   let blocked=!!id;
   const dialog=document.createElement('dialog');dialog.className='cloud-dialog sharing-dialog';document.body.append(dialog);
@@ -610,7 +650,7 @@ function mountSharing({getText,openText,dirtySource,onStatus,onAccess,toast,offl
   function frame(title,content){dialog.innerHTML=`<div class="cloud-heading"><h2>${esc(title)}</h2><button id="close-panel" aria-label="Close">×</button></div><p id="panel-message" role="status"></p>${content}`;$('#close-panel').onclick=()=>dialog.close();if(!dialog.open)dialog.showModal();}
   function message(s){if($('#panel-message'))$('#panel-message').textContent=s;else toast(s);}
   async function run(fn){if(busy)return;busy=true;dialog.setAttribute('aria-busy','true');try{await fn();}catch(e){message(e.message);}finally{busy=false;dialog.removeAttribute('aria-busy');}}
-  function status(){if(id){onStatus(blocked?'Access required':(getText()===doc?.markdown?'● Saved · ':'Unsaved edits · ')+(labels[doc?.access.role]||''));}document.querySelector('#server-save').hidden=!available;document.querySelector('#comments').hidden=!doc;document.querySelector('#share').hidden=false;document.querySelector('#server-files').hidden=!available;document.querySelector('#identity').textContent=me.email||'Sign in';}
+  function status(){if(id){onStatus(blocked?'Access required':(getText()===doc?.markdown?'● Saved · ':'Unsaved edits · ')+(labels[doc?.access.role]||''));}}
   function adopt(next){doc=next;id=next.id;blocked=false;history.replaceState(null,'','?table='+id);openText(next.markdown);onAccess(next.access);status();}
   async function load(){adopt(await api('/docs/'+id));}
   function checkDraft(){if(dirtySource())throw Error('Apply your source changes first.');}
@@ -639,17 +679,16 @@ function mountSharing({getText,openText,dirtySource,onStatus,onAccess,toast,offl
   }
   async function files(){if(!me.owner){auth();message('Sign in as the owner to browse your files.');return;}const list=await api('/docs');frame('Server files','<div id="server-list"></div><button id="new-local">New local workbook</button>');for(const item of list){const b=document.createElement('button');b.className='server-file';b.textContent=item.title;b.onclick=()=>run(async()=>{if(doc&&getText()!==doc.markdown&&!confirm('Discard unsaved edits and open this file?'))return;id=item.id;await load();dialog.close();});$('#server-list').append(b);}$('#new-local').onclick=()=>{if(!confirm('Start a local workbook? Save or export any edits first.'))return;location.href='/';};}
   async function comments(){if(!id)throw Error('Publish the workbook before adding comments.');const fresh=await api('/docs/'+id);const canComment=['owner','comment','own','data','table'].includes(fresh.access.role);frame('Comments',`<div id="comment-list"></div>${canComment?'<form id="comment-form"><label>Comment<textarea id="comment-text" maxlength="4000" required placeholder="Add a comment…"></textarea></label><button class="primary">Post comment</button></form>':'<p>You have read-only access.</p>'}`);for(const c of fresh.comments){const section=document.createElement('section');section.className='comment';const author=document.createElement('strong');author.textContent=c.author;const time=document.createElement('small');time.textContent=new Date(c.createdAt).toLocaleString();const text=document.createElement('p');text.textContent=c.text;section.append(author,time,text);$('#comment-list').append(section);}if(canComment)$('#comment-form').onsubmit=e=>{e.preventDefault();run(async()=>{await api('/docs/'+id+'/comments','POST',{text:$('#comment-text').value,...selectedCell()});await comments();});};}
-  const bind=(id,fn)=>document.querySelector(id).onclick=()=>run(fn);
-  bind('#identity',async()=>auth());bind('#share',share);bind('#server-save',save);bind('#server-files',files);bind('#comments',comments);
   window.addEventListener('beforeunload',e=>{if(doc&&getText()!==doc.markdown){e.preventDefault();e.returnValue='';}});
-  async function start(){try{await refreshMe();const fragment=new URLSearchParams(location.hash.slice(1));if(fragment.has('verify')){const [challenge,token]=fragment.get('verify').split('.');history.replaceState(null,'',location.pathname+location.search);await api('/auth/verify','POST',{challenge,token});await refreshMe();}if(id){if(fragment.has('access')){const token=fragment.get('access');history.replaceState(null,'',location.pathname+location.search);adopt(await api('/docs/'+id+'/unlock','POST',{token}));}else await load();}}catch(e){if(id){blocked=true;onAccess({role:null});auth();message(e.message);}else{document.querySelectorAll('[data-server]').forEach(el=>el.hidden=el.id!=='share');}}}
+  async function start(){try{await refreshMe();const fragment=new URLSearchParams(location.hash.slice(1));if(fragment.has('verify')){const [challenge,token]=fragment.get('verify').split('.');history.replaceState(null,'',location.pathname+location.search);await api('/auth/verify','POST',{challenge,token});await refreshMe();}if(id){if(fragment.has('access')){const token=fragment.get('access');history.replaceState(null,'',location.pathname+location.search);adopt(await api('/docs/'+id+'/unlock','POST',{token}));}else await load();}}catch(e){if(id){blocked=true;onAccess({role:null});auth();message(e.message);}}}
   if(!offline)start();
-  if(offline){
-    const button=document.querySelector('#share');button.hidden=false;
-    button.onclick=()=>frame('Sharing this copy','<p>This HTML contains the records included at download. Local access: '+esc(labels[localAccess?.role]||'Owner')+'. Manage sharing at the hosted workbook.</p>');
-  }
   return {
     changed:status,
+    signIn:()=>run(async()=>auth()),
+    manageSharing:()=>run(share),
+    openFiles:()=>run(files),
+    openComments:()=>run(comments),
+    account:()=>me.email||'',
     saveNow:save,
     connected:()=>available,
     info:()=>doc,
@@ -676,7 +715,7 @@ function mountSharing({getText,openText,dirtySource,onStatus,onAccess,toast,offl
     canCell:(sheet,address)=>localAccess?canCell(localAccess,sheet,address):!id || (!blocked&&canCell(doc.access,sheet,address)),
     editError:(before,after)=>localAccess?editError(before,after,localAccess):!id?null:blocked?'Access required':editError(before,after,doc.access),
     canStructure:()=>localAccess?['owner','table'].includes(localAccess.role):!id || ['owner','table'].includes(doc?.access.role),
-    refreshUI(){if(!id&&!localAccess)return;const full=['owner','table'].includes((localAccess||doc?.access)?.role);document.querySelector('#title').readOnly=!full;document.querySelectorAll('[data-format],#textColor,#fillColor,#cellType,#align,#clearFormat,#addRow,#addColumn,#addSheet,#import').forEach(el=>el.disabled=!full);if(document.querySelector('#apply'))document.querySelector('#apply').disabled=!full;document.querySelector('#cloud').hidden=true;document.querySelector('#server-save').disabled=blocked||!['owner','table','data','own'].includes(doc?.access.role);if(!offline)status();}
+    refreshUI(){if(!id&&!localAccess){document.querySelector('#title').readOnly=false;return;}const full=['owner','table'].includes((localAccess||doc?.access)?.role);document.querySelector('#title').readOnly=!full;document.querySelectorAll('[data-format],#text-format,#colors,#cellType,#align,#clearFormat,#addRow,#addColumn,#addSheet,#import').forEach(el=>el.disabled=!full);if(document.querySelector('#apply'))document.querySelector('#apply').disabled=!full;if(!offline)status();}
   };
 }
 
@@ -775,7 +814,7 @@ function compoundWorkbook(blocks,size){
 
 return {csv,xls};})();
 modules["portable"]=await (async()=>{
-const version='1.4.1';
+const version='1.4.2';
 const tag='<script type="application/json" id="workbook-data">';
 const stringify=v=>JSON.stringify(v).replaceAll('<','\\u003c');
 const b64=bytes=>{let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s);};
@@ -978,30 +1017,62 @@ const {csv,xls}=modules["exports"];
 const {version,packageHTML,askPassword,seal,unseal,download}=modules["portable"];
 const template='<!doctype html>\n'+document.documentElement.outerHTML;
 const embedded=JSON.parse(document.getElementById('workbook-data')?.textContent||'null');
-const hosted=location.protocol!=='file:' && location.protocol!=='blob:' && new URLSearchParams(location.search).has('table');
+const localFile=!['http:','https:'].includes(location.protocol);
+const hosted=!localFile && new URLSearchParams(location.search).has('table');
+function previewMessage(message){
+  document.querySelectorAll('.preview-message').forEach(p=>p.textContent=message);
+}
 let workbook=embedded;
 if(embedded?.encrypted && !hosted){
   while(true){
     const pass=await askPassword('Unlock workbook');
-    if(pass===null){document.querySelector('main').textContent='Workbook locked. Reopen the file to unlock it.';throw Error('Workbook locked');}
+    if(pass===null){previewMessage('Workbook locked. Reopen the file to unlock it.');throw Error('Workbook locked');}
     try{workbook=await unseal(embedded,pass);break;}catch(e){alert(e.message);}
   }
 }
-const offline=!hosted && (workbook || location.protocol==='file:');
+const offline=!hosted && (workbook || localFile);
+if((localFile&&!workbook)||(!hosted&&workbook&&(typeof workbook.markdown!=='string'||!workbook.markdown.trim()))){
+  previewMessage('Workbook data could not be loaded. Open the complete Table HTML file in a browser that runs JavaScript.');
+  throw Error('Workbook data could not be loaded');
+}
 const localId=workbook?.id||crypto.randomUUID();
-const $=s=>document.querySelector(s),key='portotype-table-v3';let state;try{state=workbook?.markdown?parse(workbook.markdown):(!offline&&!hosted?JSON.parse(localStorage.getItem(key)):null)||seed()}catch{state=seed()}let active=0,view='grid',anchor=[2,1],end=[2,1],editing=false,undo=[],redo=[];const table=()=>state.tables[active],addr=p=>col(p[1])+p[0],range=()=>addr(anchor)===addr(end)?addr(anchor):addr(anchor)+':'+addr(end),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s),key='portotype-table-v3';let state;try{state=workbook?.markdown?parse(workbook.markdown):(!offline&&!hosted?JSON.parse(localStorage.getItem(key)):null)||seed()}catch(e){if(workbook?.markdown){previewMessage('Workbook data could not be loaded. Reopen a valid Table HTML workbook.');throw e;}state=seed()}let active=0,view='grid',anchor=[2,1],end=[2,1],editing=false,undo=[],redo=[];const table=()=>state.tables[active],addr=p=>col(p[1])+p[0],cellRange=()=>addr(anchor)===addr(end)?addr(anchor):addr(anchor)+':'+addr(end),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Keep finite coordinates for clipboard and selection, without losing the
+// spreadsheet shorthand the user chose from a ruler or typed in the range box.
+let selectionAxis=null;
+const selectionBounds=()=>bounds(cellRange());
+function range(){
+  const [r1,c1,r2,c2]=selectionBounds();
+  const wholeCols=r1===1&&r2===table().rows;
+  const wholeRows=c1===1&&c2===table().cols;
+  if(wholeCols&&(selectionAxis==='col'||(!selectionAxis&&!wholeRows&&r1!==r2)))return col(c1)+':'+col(c2);
+  if(wholeRows&&(selectionAxis==='row'||(!selectionAxis&&!wholeCols&&c1!==c2)))return r1+':'+r2;
+  return cellRange();
+}
+
 function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),2500)}
 let cloud,sharing;
+const searchSegmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
 let baseline=serialize(state),savedAt=workbook?.savedAt;
 function save(){$("#dirty").hidden=serialize(state)===baseline;if(offline){$('#saveStatus').textContent='Unsaved edits · export HTML to save';return;}if(sharing?.active()){sharing.changed();return;}try{localStorage.setItem(key,JSON.stringify(state));$('#saveStatus').textContent='● Saved on this device'}catch{$('#saveStatus').textContent='Not saved — export a backup'}cloud?.changed()}
 function mutate(fn,refresh=render){const before=JSON.stringify(state),previousActive=active;fn();const error=sharing?.editError(JSON.parse(before),state);if(error){state=JSON.parse(before);active=previousActive;render();toast(error);return;}undo.push(before);if(undo.length>100)undo.shift();redo=[];save();refresh()}
 function history(back){let from=back?undo:redo,to=back?redo:undo;if(!from.length)return;const next=JSON.parse(from[from.length-1]);const error=sharing?.editError(state,next);if(error){toast(error);return;}to.push(JSON.stringify(state));state=JSON.parse(from.pop());active=Math.min(active,state.tables.length-1);save();render()}
 function formatted(v,s){if(v==null||v==='')return '';let type=s.type||s.render;if(type==='pill')return `<span class="pill" data-value="${esc(v)}">${esc(v)}</span>`;if(type==='rating'){let n=Math.max(0,Math.min(5,Number(v)||0));return `<span class="rating">${'★'.repeat(n)}<span style="opacity:.25">${'★'.repeat(5-n)}</span></span>`}if(type==='checkbox'||type==='boolean')return `<span class="check ${v==='true'?'checked':''}" role="checkbox" aria-checked="${v==='true'}">${v==='true'?'✓':''}</span>`;if(type==='currency'&&Number.isFinite(+v))return new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(+v);if(type==='number'&&Number.isFinite(+v))return new Intl.NumberFormat('en-IE').format(+v);if(type==='percent'&&Number.isFinite(+v))return (+v*100).toFixed(0)+'%';return esc(v)}
 function styling(s){let e=[];if(s.bold||s.fontWeight)e.push('font-weight:'+(s.bold?600:400));if(s.italic)e.push('font-style:italic');if(s.underline)e.push('text-decoration:underline');if(/^#[0-9a-f]{6}$/i.test(s.color||''))e.push('color:'+s.color);if(/^#[0-9a-f]{6}$/i.test(s.background||''))e.push('background-color:'+s.background);if(['left','center','right'].includes(s.align))e.push('text-align:'+s.align);return e.join(';')}
-function renderContent(){let t=table();$('#title').value=state.title;$('#mode').value=view;$('.query').hidden=view!=='grid';$('.toolbar').dataset.mode=view;$('#range-tools').hidden=view!=='grid'||$('#extend').getAttribute('aria-expanded')!=='true';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('selected',b.dataset.view===view));$('#sheets').innerHTML=state.tables.map((t,i)=>`<button class="${i===active?'active':''}" data-sheet="${i}">▦ &nbsp;${esc(t.name)}</button>`).join('');document.querySelectorAll('[data-sheet]').forEach(b=>{b.onclick=()=>{active=+b.dataset.sheet;anchor=end=[2,1];render()};b.ondblclick=()=>{if(sharing&&!sharing.canStructure())return;let n=prompt('Sheet name',table().name);if(n?.trim())mutate(()=>table().name=n.trim())}});$('.formula').style.display=view==='grid'?'flex':'none';if(view==='source'){ $('#canvas').innerHTML='<div class="source-wrap"><div class="source-top">Workbook Markdown · one address per cell · later range rules override earlier ones<button id="apply" class="primary">Apply changes</button></div><textarea class="source" aria-label="Markdown source" spellcheck="false"></textarea></div>';$('.source').value=serialize(state);$('#apply').onclick=()=>{try{let next=parse($('.source').value);mutate(()=>{state=next;active=Math.min(active,state.tables.length-1)});toast('Source applied')}catch(e){toast(e.message)}};return}if(view==='preview'){let coords=Object.keys(t.cells).map(pos),rows=Math.max(1,...coords.map(p=>p[0])),cols=Math.max(1,...coords.map(p=>p[1]));$('#canvas').innerHTML=`<div class="preview"><p>WORKBOOK / ${esc(state.title)}</p><h2>${esc(t.name)}</h2><table>${Array.from({length:rows},(_,r)=>'<tr>'+Array.from({length:cols},(_,c)=>{let a=col(c+1)+(r+1),s=styleFor(t,a);return `<${r?'td':'th'} style="${styling(s)}">${formatted(t.cells[a],s)}</${r?'td':'th'}>`}).join('')+'</tr>').join('')}</table></div>`;return}let scroll=[$('#canvas').scrollLeft,$('#canvas').scrollTop];let h='<table class="grid" role="grid"><thead><tr><th></th>';for(let c=1;c<=t.cols;c++)h+=`<th data-col="${c}">${col(c)}</th>`;h+='</tr></thead><tbody>';for(let r=1;r<=t.rows;r++){h+=`<tr><td class="row-number" data-row="${r}">${r}</td>`;for(let c=1;c<=t.cols;c++){let a=col(c)+r,s=styleFor(t,a);h+=`<td role="gridcell" data-cell="${a}" style="${styling(s)}" title="${esc(t.cells[a]||'')}">${formatted(t.cells[a],s)}</td>`}h+='</tr>'}$('#canvas').innerHTML=h+'</tbody></table>';$('#canvas').scrollLeft=scroll[0];$('#canvas').scrollTop=scroll[1];updateSelection();}
-function render(){renderContent();filterRows();sharing?.refreshUI()}
-function updateSelection(){if(sharing)$('#formula').readOnly=!sharing.canCell(active,addr(anchor));let t=table(),b=bounds(range()),nums=[],count=0,q=$('#search').value.toLowerCase();document.querySelectorAll('[data-cell]').forEach(td=>{let [r,c]=pos(td.dataset.cell),sel=r>=b[0]&&r<=b[2]&&c>=b[1]&&c<=b[3],v=t.cells[td.dataset.cell];td.classList.toggle('selected',sel);td.setAttribute('aria-selected',String(sel));td.classList.toggle('current',td.dataset.cell===addr(anchor));if(sel&&v){count++;if(Number.isFinite(+v))nums.push(+v)}});$('#address').value=range();$('#formula').value=t.cells[addr(anchor)]||'';$('#range-label').textContent=$('#range-input').value=range();let s=styleFor(t,addr(anchor));document.querySelectorAll('[data-format]').forEach(b=>b.classList.toggle('on',!!s[b.dataset.format]));$('#textColor').value=s.color||'#263b35';$('#fillColor').value=s.background||'#ffffff';$('#cellType').value=s.type||'text';$('#align').value=s.align||'left';$('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length}
-function select(p,extend=false){p=[Math.max(1,Math.min(table().rows,p[0])),Math.max(1,Math.min(table().cols,p[1]))];if(!extend)anchor=p;end=p;updateSelection()}
+function renderContent(){let t=table();$('#title').value=state.title;$('#mode').value=view;$('.query').hidden=view!=='grid';$('.toolbar').dataset.mode=view;$('#range-tools').hidden=view!=='grid'||$('#extend').getAttribute('aria-expanded')!=='true';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('selected',b.dataset.view===view));$('#sheets').innerHTML=state.tables.map((t,i)=>`<button class="${i===active?'active':''}" data-sheet="${i}">▦ &nbsp;<span class="sheet-name">${esc(t.name)}</span></button>`).join('');document.querySelectorAll('[data-sheet]').forEach(b=>{b.onclick=()=>{active=+b.dataset.sheet;selectionAxis=null;anchor=end=[2,1];render()};b.ondblclick=()=>{if(sharing&&!sharing.canStructure())return;let n=prompt('Sheet name',table().name);if(n?.trim())mutate(()=>table().name=n.trim())}});$('.formula').style.display=view==='grid'?'flex':'none';if(view==='source'){ $('#canvas').innerHTML='<div class="source-wrap"><div class="source-top">Workbook Markdown · one address per cell · later range rules override earlier ones<button id="apply" class="primary">Apply changes</button></div><textarea class="source" aria-label="Markdown source" spellcheck="false"></textarea></div>';$('.source').value=serialize(state);$('#apply').onclick=()=>{try{let next=parse($('.source').value);mutate(()=>{state=next;active=Math.min(active,state.tables.length-1)});toast('Source applied')}catch(e){toast(e.message)}};return}if(view==='preview'){let coords=Object.keys(t.cells).map(pos),rows=Math.max(1,...coords.map(p=>p[0])),cols=Math.max(1,...coords.map(p=>p[1]));$('#canvas').innerHTML=`<div class="preview"><p>WORKBOOK / ${esc(state.title)}</p><h2>${esc(t.name)}</h2><table>${Array.from({length:rows},(_,r)=>'<tr>'+Array.from({length:cols},(_,c)=>{let a=col(c+1)+(r+1),s=styleFor(t,a);return `<${r?'td':'th'} style="${styling(s)}">${formatted(t.cells[a],s)}</${r?'td':'th'}>`}).join('')+'</tr>').join('')}</table></div>`;return}let scroll=[$('#canvas').scrollLeft,$('#canvas').scrollTop];let h='<table class="grid" role="grid"><thead><tr><th></th>';for(let c=1;c<=t.cols;c++)h+=`<th data-col="${c}">${col(c)}</th>`;h+='</tr></thead><tbody>';for(let r=1;r<=t.rows;r++){h+=`<tr><td class="row-number" data-row="${r}">${r}</td>`;for(let c=1;c<=t.cols;c++){let a=col(c)+r,s=styleFor(t,a);h+=`<td role="gridcell" data-cell="${a}" style="${styling(s)}" title="${esc(t.cells[a]||'')}">${formatted(t.cells[a],s)}</td>`}h+='</tr>'}$('#canvas').innerHTML=h+'</tbody></table>';$('#canvas').scrollLeft=scroll[0];$('#canvas').scrollTop=scroll[1];updateSelection();}
+function render(){
+  if(hosted&&!sharing?.info()){
+    previewMessage('Sign in or unlock this cloud-backed workbook to display the data.');
+    const status=document.querySelector('.preview-status');
+    if(status)status.textContent='File status · Cloud-backed workbook';
+    sharing?.refreshUI();
+    return;
+  }
+  $('#preview-alert').hidden=true;
+  renderContent();filterRows();sharing?.refreshUI();
+}
+function updateSelection(){if(sharing)$('#formula').readOnly=!sharing.canCell(active,addr(anchor));let t=table(),b=selectionBounds(),nums=[],count=0,q=$('#search').value.toLowerCase();document.querySelectorAll('[data-cell]').forEach(td=>{let [r,c]=pos(td.dataset.cell),sel=r>=b[0]&&r<=b[2]&&c>=b[1]&&c<=b[3],v=t.cells[td.dataset.cell];td.classList.toggle('selected',sel);td.setAttribute('aria-selected',String(sel));td.classList.toggle('current',td.dataset.cell===addr(anchor));if(sel&&v){count++;if(Number.isFinite(+v))nums.push(+v)}});$('#address').value=range();$('#formula').value=t.cells[addr(anchor)]||'';$('#range-label').textContent=$('#range-input').value=range();let s=styleFor(t,addr(anchor));document.querySelectorAll('[data-format]').forEach(b=>{const on=!!s[b.dataset.format];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});$('#cellType').value=s.type||'text';$('#align').value=s.align||'left';$('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length}
+function select(p,extend=false){p=[Math.max(1,Math.min(table().rows,p[0])),Math.max(1,Math.min(table().cols,p[1]))];if(!extend)anchor=p;selectionAxis=null;end=p;updateSelection()}
 // Editing leaves the grid DOM and scroll position intact. The separate editor
 // owns keyboard positioning; commits still go through the existing permissions.
 const canvas = $('#canvas');
@@ -1039,9 +1110,9 @@ function edit(first) {
   editing = true;
   cellEditor.open({type:styleFor(table(),address).type,address, context: active, value: first === undefined ? table().cells[address] || '' : first, replace: first !== undefined});
 }
-function format(settings) {
+function format(settings,{focusGrid=true}={}) {
   mutate(() => table().rules.push({range: range(), settings}));
-  if(!settings.color&&!settings.background)focusWithoutScroll(canvas, canvas);
+  if(focusGrid)focusWithoutScroll(canvas, canvas);
 }
 
 let gesture = null;
@@ -1049,9 +1120,9 @@ const pointers = new Set();
 function applyPointerSelection(action, extend) {
   if (action.cell) select(pos(action.cell), extend);
   else if (action.row) {
-    anchor = [action.row, 1]; end = [action.row, table().cols]; updateSelection();
+    selectionAxis='row'; anchor = [action.row, 1]; end = [action.row, table().cols]; updateSelection();
   } else if (action.column) {
-    anchor = [1, action.column]; end = [table().rows, action.column]; updateSelection();
+    selectionAxis='col'; anchor = [1, action.column]; end = [table().rows, action.column]; updateSelection();
   }
 }
 canvas.addEventListener('pointerdown', event => {
@@ -1065,11 +1136,14 @@ canvas.addEventListener('pointerdown', event => {
   const column = event.target.closest('[data-col]');
   if (!cell && !row && !column) return;
   const action = {cell: cell?.dataset.cell, row: +row?.dataset.row, column: +column?.dataset.col};
-  const alreadySelected = !!cell && addr(anchor) === action.cell && addr(end) === action.cell;
+  const alreadySelected = !!cell && !selectionAxis && addr(anchor) === action.cell && addr(end) === action.cell;
+  const [r1,c1,r2,c2]=selectionBounds();
+  const [r,c]=cell?pos(action.cell):[0,0];
+  const outsideRange=!!cell&&(r<r1||r>r2||c<c1||c>c2);
   const mouse = event.pointerType === 'mouse';
-  gesture = {id: event.pointerId, action, alreadySelected, mouse, shift: event.shiftKey,
+  gesture = {id: event.pointerId, action, alreadySelected, outsideRange, mouse, shift: event.shiftKey,
     checkbox: !!event.target.closest('.check'), x: event.clientX, y: event.clientY,
-    scrollLeft: canvas.scrollLeft, scrollTop: canvas.scrollTop, moved: false, cancelled: pointers.size > 1};
+    scrollLeft: canvas.scrollLeft, scrollTop: canvas.scrollTop, pageY: window.scrollY, moved: false, cancelled: pointers.size > 1};
   if (mouse) {
     event.preventDefault();
     cellEditor.finish(true, {focusGrid: false});
@@ -1099,7 +1173,7 @@ document.addEventListener('pointerup', event => {
   if (!gesture || gesture.id !== event.pointerId) return;
   const completed = gesture;
   gesture = null;
-  if (completed.cancelled || completed.moved || canvas.scrollLeft !== completed.scrollLeft || canvas.scrollTop !== completed.scrollTop) return;
+  if (completed.cancelled || completed.moved || canvas.scrollLeft !== completed.scrollLeft || canvas.scrollTop !== completed.scrollTop || window.scrollY !== completed.pageY) return;
   const cell = event.target.closest('[data-cell]');
   const row = event.target.closest('[data-row]');
   const column = event.target.closest('[data-col]');
@@ -1107,6 +1181,10 @@ document.addEventListener('pointerup', event => {
   if (!completed.mouse) {
     cellEditor.finish(true, {focusGrid: false});
     applyPointerSelection(completed.action, completed.shift);
+  }
+  if (completed.outsideRange && !completed.shift && !$('#range-tools').hidden) {
+    $('#range-tools').hidden=true;
+    $('#extend').setAttribute('aria-expanded','false');
   }
   if (completed.checkbox) {
     const address = completed.action.cell;
@@ -1122,29 +1200,40 @@ document.addEventListener('pointercancel', event => {
   pointers.delete(event.pointerId);
   if (gesture?.id === event.pointerId) gesture = null;
 });
-canvas.addEventListener('click', event => {
-  if (event.target.closest('[data-cell], [data-row], [data-col]')) event.preventDefault();
+// A tap opens the editor on pointerup. Prevent the synthesized mouse
+// focus step from immediately pulling focus back to the canvas. This does
+// not cancel any touch or pointer events, so the browser still owns panning.
+for(const type of ['mousedown','click'])canvas.addEventListener(type,event=>{
+  if(event.target.closest('[data-cell], [data-row], [data-col]'))event.preventDefault();
 });
 $('#canvas').onkeydown=e=>{if(editing||view!=='grid')return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();history(!e.shiftKey);return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'){e.preventDefault();format({bold:!styleFor(table(),addr(anchor)).bold});return}let dirs={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],Tab:[0,e.shiftKey?-1:1]};if(dirs[e.key]){e.preventDefault();let d=dirs[e.key];select([end[0]+d[0],end[1]+d[1]],e.shiftKey&&e.key!=='Tab')}else if(e.key==='Enter'||e.key==='F2'){e.preventDefault();edit()}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();$('#delete-selected').click()}else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();edit(e.key)}};
-$('#canvas').addEventListener('copy',e=>{if(editing||view!=='grid')return;let b=bounds(range()),out=[];for(let r=b[0];r<=b[2];r++){let row=[];for(let c=b[1];c<=b[3];c++)row.push(table().cells[col(c)+r]||'');out.push(row.join('\t'))}e.clipboardData.setData('text/plain',out.join('\n'));e.preventDefault()});
+$('#canvas').addEventListener('copy',e=>{if(editing||view!=='grid')return;let b=selectionBounds(),out=[];for(let r=b[0];r<=b[2];r++){let row=[];for(let c=b[1];c<=b[3];c++)row.push(table().cells[col(c)+r]||'');out.push(row.join('\t'))}e.clipboardData.setData('text/plain',out.join('\n'));e.preventDefault()});
 $('#canvas').addEventListener('paste',e=>{if(editing||view!=='grid')return;e.preventDefault();let rows=e.clipboardData.getData('text/plain').replace(/\r/g,'').replace(/\n$/,'').split('\n').map(r=>r.split('\t'));if(anchor[0]+rows.length>1001||anchor[1]+Math.max(...rows.map(r=>r.length))>101){toast('Maximum size is 1,000 rows × 100 columns');return}mutate(()=>{rows.forEach((row,r)=>row.forEach((v,c)=>table().cells[col(anchor[1]+c)+(anchor[0]+r)]=v));table().rows=Math.max(table().rows,anchor[0]+rows.length-1);table().cols=Math.max(table().cols,anchor[1]+Math.max(...rows.map(r=>r.length))-1)});toast('Pasted '+rows.length+' rows')});
 $('#formula').addEventListener('pointerdown', event => { event.preventDefault(); edit(); });
 $('#formula').addEventListener('focus', () => { if (!editing) edit(); });
-$('#formula').onchange=e=>{let v=e.target.value;mutate(()=>table().cells[addr(anchor)]=v)};$('#address').onchange=e=>{try{let b=bounds(e.target.value.toUpperCase(),table().rows,table().cols);anchor=[b[0],b[1]];end=[b[2],b[3]];if(b[2]>table().rows||b[3]>table().cols)throw Error('Range is outside this sheet');updateSelection()}catch(err){anchor=end=[1,1];updateSelection();toast(err.message)}};
-$('#title').onchange=e=>mutate(()=>state.title=e.target.value||'Untitled workbook');$('#undo').onclick=()=>history(true);$('#redo').onclick=()=>history(false);document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>format({[b.dataset.format]:!styleFor(table(),addr(anchor))[b.dataset.format]}));$('#textColor').onchange=e=>format({color:e.target.value});$('#fillColor').onchange=e=>format({background:e.target.value});$('#cellType').onchange=e=>format({type:e.target.value});$('#align').onchange=e=>format({align:e.target.value});$('#clearFormat').onclick=()=>format({bold:false,italic:false,underline:false,color:'#243a33',background:'#ffffff',align:'left',type:'text'});$('#addRow').onclick=()=>{if(table().rows<1000)mutate(()=>table().rows++)};$('#addColumn').onclick=()=>{if(table().cols<100)mutate(()=>table().cols++)};$('#addSheet').onclick=()=>mutate(()=>{state.tables.push({name:'Sheet '+(state.tables.length+1),cells:{},rules:[],rows:30,cols:10});active=state.tables.length-1;anchor=end=[1,1]});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(view==='source'&&$('.source')?.value!==serialize(state)&&!confirm('Discard unapplied source changes?'))return;view=b.dataset.view;render()});$('#search').oninput=filterRows;$('#import').onclick=()=>$('#file').click();$('#file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let next=parse(await f.text());mutate(()=>{state=next;active=0;anchor=end=[1,1];cloud?.detached()});toast('Workbook imported')}catch(err){toast(err.message)}e.target.value=''};render();
+$('#formula').onchange=e=>{let v=e.target.value;mutate(()=>table().cells[addr(anchor)]=v)};$('#address').onchange=e=>{
+  try{
+    const input=e.target.value.replace(/\s/g,'').toUpperCase();
+    const axis=/^[A-Z]+:[A-Z]+$/.test(input)?'col':/^[1-9]\d*:[1-9]\d*$/.test(input)?'row':null;
+    const [r1,c1,r2,c2]=bounds(input,table().rows,table().cols);
+    if(Math.min(r1,c1,r2,c2)<1||Math.max(r1,r2)>table().rows||Math.max(c1,c2)>table().cols)throw Error('Range is outside this sheet');
+    selectionAxis=axis;anchor=[Math.min(r1,r2),Math.min(c1,c2)];end=[Math.max(r1,r2),Math.max(c1,c2)];
+    updateSelection();
+  }catch(err){updateSelection();toast(err.message)}
+};
+$('#title').onchange=e=>mutate(()=>state.title=e.target.value||'Untitled workbook');$('#undo').onclick=()=>history(true);$('#redo').onclick=()=>history(false);document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>format({[b.dataset.format]:!styleFor(table(),addr(anchor))[b.dataset.format]},{focusGrid:false}));$('#cellType').onchange=e=>format({type:e.target.value});$('#align').onchange=e=>format({align:e.target.value},{focusGrid:false});$('#clearFormat').onclick=()=>format({bold:false,italic:false,underline:false,color:null,background:null,align:'left',type:'text'});$('#addRow').onclick=()=>{if(table().rows<1000)mutate(()=>table().rows++)};$('#addColumn').onclick=()=>{if(table().cols<100)mutate(()=>table().cols++)};$('#addSheet').onclick=()=>mutate(()=>{state.tables.push({name:'Sheet '+(state.tables.length+1),cells:{},rules:[],rows:30,cols:10});active=state.tables.length-1;selectionAxis=null;anchor=end=[1,1]});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(view==='source'&&$('.source')?.value!==serialize(state)&&!confirm('Discard unapplied source changes?'))return;view=b.dataset.view;render()});$('#search').oninput=filterRows;$('#import').onclick=()=>$('#file').click();$('#file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let next=parse(await f.text());mutate(()=>{state=next;active=0;selectionAxis=null;anchor=end=[1,1];cloud?.detached()});toast('Workbook imported')}catch(err){toast(err.message)}e.target.value=''};render();
 
 cloud=mountCloud({
   getText:()=>serialize(state),
   isSourceDirty:()=>view==='source' && $('.source')?.value!==serialize(state),
-  openText:text=>{const next=parse(text);state=next;active=0;anchor=end=[1,1];undo=[];redo=[];view='grid';save();render();},
+  openText:text=>{const next=parse(text);state=next;active=0;selectionAxis=null;anchor=end=[1,1];undo=[];redo=[];view='grid';save();render();},
   onStatus:text=>{if(text)$('#saveStatus').textContent=text;else $('#saveStatus').textContent='Local workbook · Files to save to Puter';}
 });
-$('#cloud').onclick=()=>cloud.open(state.title);
 
 sharing=mountSharing({
  offline,selectedCell:()=>({sheet:active,cell:addr(end)}),
  getText:()=>serialize(state),
- openText:text=>{state=parse(text);active=0;anchor=end=[1,1];undo=[];redo=[];view='grid';cloud?.detached();render();},
+ openText:text=>{state=parse(text);active=0;selectionAxis=null;anchor=end=[1,1];undo=[];redo=[];view='grid';cloud?.detached();render();},
  dirtySource:()=>view==='source'&&$('.source')?.value!==serialize(state),
  onStatus:text=>{$('#saveStatus').textContent=text;$('#dirty').hidden=!text.includes('Unsaved')&& !text.includes('Unsaved edits');},
  onAccess:()=>render(),toast
@@ -1190,16 +1279,20 @@ function filePayload(){
     policyVersion:doc?.policyVersion??workbook?.policyVersion,access:doc?.access??workbook?.access,
     protected:!!(doc?.protected||workbook?.protected),markdown:serialize(state)};
 }
-const manageSharing=$('#share').onclick;
-$('#share').onclick=()=>{
+$('#share').onclick=event=>{
+  event.preventDefault();
   if(view==='source' && $('.source')?.value!==serialize(state)){toast('Apply your source changes before exporting.');return;}
-  if(hosted&&!sharing.info()){toast('Unlock the workbook first.');return;}
+  if(hosted&&!sharing.info()){
+    showFilePanel('Share','<section class="file-section"><h3>File status</h3><strong>Cloud-backed workbook</strong><p>Sign in or unlock this workbook to access its data.</p><button id="share-auth">Sign in or unlock</button></section>');
+    document.querySelector('#share-auth').onclick=()=>{filePanel.close();sharing.signIn();};
+    return;
+  }
   const payload=filePayload();
   const doc=sharing.info();
   const writable=doc&&['owner','table','own','data'].includes(doc.access.role);
   const dirty=doc?payload.markdown!==doc.markdown:payload.markdown!==baseline;
   const timestamp=doc?.savedAt||savedAt;
-  const kind=doc?'Cloud file':location.protocol==='file:'?'Read-only local file':'Read-only online file';
+  const kind=doc?'Cloud-backed workbook':localFile?'Read-only file saved locally':'Read-only file hosted online';
   showFilePanel('Share',`
     <section class="file-section"><h3>File status</h3>
     <strong>${kind}</strong> · ${esc(state.title)}
@@ -1209,7 +1302,9 @@ $('#share').onclick=()=>{
     <button class="primary" id="save-file">${writable?'Save now':'Save changes as new file'}</button></section>
     <section class="file-section"><h3>Sharing options</h3>
     ${doc?'<p>Connected to '+esc(location.host)+'.</p>':'<p>This copy runs in your browser without cloud sharing. Anyone with a copy can open it unless you set a password.</p>'}
-    ${sharing.connected()?'<button id="manage">Permissions and password</button>':''}
+    <div class="share-tools">${sharing.connected()?'<button id="share-auth">'+(sharing.account()?'Account':'Sign in')+'</button><button id="share-files">Server files</button><button id="manage">Permissions and password</button>':''}
+    ${doc?'<button id="share-comments">Comments</button>':''}
+    ${!offline&&!doc?'<button id="share-puter">Puter files</button>':''}</div>
     ${!doc?'<button id="protect-file">Password protection…</button>':''}
     <p>Password protection encrypts a new HTML copy. There is no password recovery.</p>
     <details><summary>Online sharing and setup</summary><p>Host the <a target="_blank" rel="noopener" href="https://github.com/portotype/tables#deploy-on-a-vps-or-your-own-machine">Table server</a>, open its address, import your Markdown export and Save. The main Table service has no address yet.</p><p>Grant access to everyone, specific verified emails, people listed in an email column, password holders or anyone with a secret link. Matching grants add up.</p><ul><li>Nothing adds no access.</li><li>View everything includes every record.</li><li>Comment adds discussion.</li><li>Own records lets you see and edit rows matching your verified email.</li><li>Edit data covers all records except headers and ownership columns.</li><li>Manage also allows structure, formatting and sharing changes.</li></ul></details>
@@ -1218,7 +1313,11 @@ $('#share').onclick=()=>{
     <button id="encrypted-html">HTML with password</button>
     <button id="as-csv">CSV · current sheet</button><button id="as-xls">Excel · all sheets</button><button id="as-md">Markdown</button></div>
     <small>CSV, Excel and Markdown are unencrypted.</small></section>`);
-  if($('#manage'))$('#manage').onclick=()=>{filePanel.close();manageSharing();};
+  for(const [selector,action] of [
+    ['#manage',sharing.manageSharing],['#share-auth',sharing.signIn],
+    ['#share-files',sharing.openFiles],['#share-comments',sharing.openComments],
+    ['#share-puter',()=>cloud.open(state.title)]
+  ]){const button=filePanel.querySelector(selector);if(button)button.onclick=()=>{filePanel.close();action();};}
   async function copy(protectedFile){
     if(!await saveHTML(payload,protectedFile))return;
     if(!doc){baseline=payload.markdown;savedAt=new Date().toISOString();$('#dirty').hidden=true;}
@@ -1285,23 +1384,102 @@ $('#app-info').onclick=async()=>{
     if(confirm('Update this workbook to editor '+latest.version+'?')){await sharing.updateEngine();location.reload();}
   });
 };
-if(offline){$('#saveStatus').textContent='Offline workbook · export HTML to save edits';$('#cloud').hidden=true;sharing.refreshUI();}
+if(offline){$('#saveStatus').textContent='Offline workbook · export HTML to save edits';sharing.refreshUI();}
 
+function normalizeSearch(value){
+  return value.normalize('NFKC').toLocaleLowerCase();
+}
+function clearSearchHighlights(root){
+  for(const mark of root.querySelectorAll('mark.search-hit')){
+    const parent=mark.parentNode;
+    mark.replaceWith(document.createTextNode(mark.textContent));
+    parent.normalize();
+  }
+}
+// Match normalized text, but keep the exact display text and original DOM
+// formatting. Each normalized grapheme maps back to one source-text range.
+function markSearchText(root,terms){
+  const doc=root.ownerDocument;
+  const walker=doc.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const hits=[];
+  for(let node=walker.nextNode();node;node=walker.nextNode()){
+    const raw=node.nodeValue, normalized=normalizeSearch(raw);
+    if(!terms.some(term=>normalized.includes(term)))continue;
+    hits.push(node);
+  }
+  for(const node of hits){
+    const raw=node.nodeValue, normalized=normalizeSearch(raw);
+    let at=0;
+    const offsets=[], indexes=[];
+    for(const segment of (typeof Intl.Segmenter==='function'
+      ? Array.from(searchSegmenter.segment(raw),item=>item.segment)
+      : raw.match(/\P{M}\p{M}*|\p{M}+/gu)||[])){
+      const until=at+segment.length;
+      for(let i=0;i<normalizeSearch(segment).length;i++){offsets.push(at);indexes.push(until);}
+      at=until;
+    }
+    const ranges=[];
+    for(const term of terms){
+      for(let start=normalized.indexOf(term);start>=0;start=normalized.indexOf(term,start+1)){
+        const end=start+term.length-1;
+        if(offsets[start]!==undefined&&indexes[end]!==undefined)ranges.push([offsets[start],indexes[end]]);
+      }
+    }
+    ranges.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    const merged=[];
+    for(const range of ranges){
+      const last=merged[merged.length-1];
+      if(last&&range[0]<last[1])last[1]=Math.max(last[1],range[1]);
+      else merged.push(range);
+    }
+    const fragment=doc.createDocumentFragment();
+    let cursor=0;
+    for(const [from,to] of merged){
+      fragment.append(raw.slice(cursor,from));
+      const mark=doc.createElement('mark');
+      mark.className='search-hit';
+      mark.textContent=raw.slice(from,to);
+      fragment.append(mark);
+      cursor=to;
+    }
+    if(merged.length){fragment.append(raw.slice(cursor));node.replaceWith(fragment);}
+  }
+}
 function filterRows(){
+  const search=$('#search');
+  const terms=view==='grid'?[...new Set(normalizeSearch(search.value).split(/\s+/).filter(Boolean))]:[];
+  $('#reset-search').hidden=!search.value;
+  const tabs=$('#sheets');
+  clearSearchHighlights(tabs);
+  let tabMatches=0;
+  for(const button of tabs.querySelectorAll('[data-sheet]')){
+    const label=button.querySelector('.sheet-name');
+    const name=normalizeSearch(label.textContent);
+    button.hidden=!terms.every(term=>name.includes(term));
+    if(!button.hidden){
+      tabMatches++;
+      if(terms.length)markSearchText(label,terms);
+    }
+  }
   if(view!=='grid')return;
-  const normalize=s=>s.normalize('NFKC').toLocaleLowerCase();
-  const terms=normalize($('#search').value).split(/\s+/).filter(Boolean);
-  $('#reset-search').hidden=!$('#search').value;
-  let first=null;
+  clearSearchHighlights(canvas);
+  let first=null, recordMatches=0;
   for(const row of canvas.querySelectorAll('tbody tr')){
     const number=Number(row.cells[0].dataset.row);
-    if(number===1)continue;
-    const values=terms.length?Array.from(row.querySelectorAll('[data-cell]'),cell=>normalize(table().cells[cell.dataset.cell]||'')):[];
-    row.hidden=!terms.every(term=>values.some(value=>value.includes(term)));
-    if(!row.hidden)first??=number;
+    const cells=terms.length?Array.from(row.querySelectorAll('[data-cell]')):[];
+    const values=cells.flatMap(cell=>[
+      normalizeSearch(table().cells[cell.dataset.cell]||''),
+      normalizeSearch(cell.textContent),
+    ]);
+    row.hidden=number!==1&&!terms.every(term=>values.some(value=>value.includes(term)));
+    if(!row.hidden){
+      if(number!==1){first??=number;recordMatches++;}
+      if(terms.length)for(const cell of cells)markSearchText(cell,terms);
+    }
   }
   if(canvas.querySelector('[data-cell="'+addr(anchor)+'"]')?.parentElement.hidden)select([first||1,anchor[1]]);
-  $('#search').setAttribute('aria-description',first?'All words must match':'No matching records');
+  if(terms.length)search.setAttribute('aria-description',`${recordMatches} matching rows in this sheet, ${tabMatches} matching tab names`);
+  else search.removeAttribute('aria-description');
 }
 $('#mode').onchange=e=>{
   if(view==='source'&&$('.source').value!==serialize(state)&&!confirm('Discard unapplied changes?')){e.target.value=view;return;}
@@ -1364,22 +1542,55 @@ toolbar.onscroll=()=>{
   }
 };
 
-// Confirm the chosen color explicitly, even when reusing the same swatch.
-for(const [id,key] of [['textColor','color'],['fillColor','background']]){
-  const control=$('#'+id);
-  control.onclick=event=>{
-    event.preventDefault();
-    showFilePanel(control.getAttribute('aria-label')+' · '+range(),'<input type="color" id="picked-color" aria-label="Custom color"><div class="palette"></div><button id="apply-color" class="primary">Apply color</button>');
-    const picker=$('#picked-color');picker.value=control.value;
-    const apply=color=>{filePanel.close();format({[key]:color});};
-    for(const color of ['#263b35','#ffffff','#e34545','#ffb547','#ffe58a','#45a879','#2684ff','#9559cd']){
-      const swatch=document.createElement('button');
-      swatch.style.background=color;swatch.setAttribute('aria-label',color);
-      swatch.onclick=()=>apply(color);$('.palette').append(swatch);
-    }
-    $('#apply-color').onclick=()=>apply(picker.value);
-  };
-}
+$('#text-format').onclick=()=>{
+  const tools=$('#text-tools');
+  tools.hidden=!tools.hidden;
+  $('#text-format').setAttribute('aria-expanded',String(!tools.hidden));
+};
+
+$('#colors').onclick=()=>{
+  showFilePanel('Colors · '+range(),`<div class="color-targets" role="group" aria-label="Color target">
+    <button type="button" data-color-target="color">Text</button>
+    <button type="button" data-color-target="background">Background</button>
+  </div><div class="palette" role="group" aria-label="Preset colors"></div>
+  <label class="custom-color">Custom color<input id="picked-color" type="color" aria-label="Custom color"></label>`);
+  let key='color';
+  const targets=filePanel.querySelectorAll('[data-color-target]');
+  const palette=filePanel.querySelector('.palette');
+  const picker=filePanel.querySelector('#picked-color');
+  const colors=[['No color',null],['Charcoal','#263b35'],['White','#ffffff'],['Red','#e34545'],
+    ['Orange','#ffb547'],['Yellow','#ffe58a'],['Green','#45a879'],['Blue','#2684ff'],['Purple','#9559cd']];
+  function sync(){
+    const current=styleFor(table(),addr(anchor))[key];
+    const valid=/^#[0-9a-f]{6}$/i.test(current||'');
+    targets.forEach(target=>target.setAttribute('aria-pressed',String(target.dataset.colorTarget===key)));
+    picker.value=valid?current:key==='color'?'#263b35':'#ffffff';
+    palette.querySelectorAll('button').forEach(button=>{
+      const selected=valid?button.dataset.value===current.toLowerCase():button.dataset.value==='';
+      button.setAttribute('aria-pressed',String(selected));
+    });
+  }
+  function apply(value){
+    const previous=table().rules.length;
+    format({[key]:value},{focusGrid:false});
+    filePanel.querySelector('[role=status]').textContent=table().rules.length>previous?'':'You do not have permission to change this formatting.';
+    sync();
+  }
+  for(const [name,value] of colors){
+    const swatch=document.createElement('button');
+    swatch.type='button';
+    swatch.title=name;
+    swatch.setAttribute('aria-label',name);
+    swatch.dataset.value=value||'';
+    if(value)swatch.style.backgroundColor=value;
+    else swatch.className='no-color';
+    swatch.onclick=()=>apply(value);
+    palette.append(swatch);
+  }
+  targets.forEach(target=>target.onclick=()=>{key=target.dataset.colorTarget;sync();});
+  picker.onchange=()=>apply(picker.value);
+  sync();
+};
 
 $('#reset-search').onclick=()=>{$('#search').value='';filterRows();};
 zoom.disabled=true;
@@ -1419,5 +1630,14 @@ $('#delete-selected').onclick=()=>{
   const addresses=selectedAddresses();
   if(addresses.length)replaceCells(addresses,'');
 };
+
+
+// The portable template includes a native, script-free Share fallback. Switch
+// to interactive Share only after the editor has successfully started.
+document.body.dataset.editorReady='';
+$('#share').removeAttribute('popovertarget');
+$('#app-info').removeAttribute('aria-disabled');
+for(const selector of ['.sheetbar','.toolbar-wrap']) $(selector).inert=false;
+sharing.refreshUI();
 
 return {};})();</script></body></html>
