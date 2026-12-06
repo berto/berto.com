@@ -76,7 +76,7 @@ main { min-height: 0; }
 }
 
 [hidden]{display:none!important}
-html,body,#canvas{overscroll-behavior:none}
+html,body{overflow:hidden}
 .heading{padding:10px 12px;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
 .name{display:flex;align-items:center;gap:6px;flex:1 1 120px}
 .heading #title,.heading .actions button{font-size:16px;letter-spacing:normal;margin:0}
@@ -97,7 +97,9 @@ html,body,#canvas{overscroll-behavior:none}
 .grid tbody tr:first-child td{position:sticky;top:29px;z-index:2;background-color:white}
 .grid tbody tr:first-child .row-number{z-index:3}
 .grid th{z-index:5}.grid th:first-child{z-index:6}
-#tips span{position:fixed;z-index:1000;pointer-events:none;background:#203b34;color:white;border-radius:5px;padding:3px 5px;font-size:11px}
+.toolbar-wrap{position:relative;flex:none;min-width:0}
+#tips{position:absolute;inset:auto 0 100%;height:24px;z-index:12;pointer-events:none}
+#tips span{position:absolute;bottom:2px;white-space:nowrap;pointer-events:none;background:#203b34;color:white;border-radius:5px;padding:3px 5px;font-size:11px}
 .panel-actions{flex-wrap:wrap;gap:8px}
 .cloud-dialog details{margin:16px 0;line-height:1.55}
 .cloud-dialog summary{cursor:pointer;font-weight:600}
@@ -111,14 +113,16 @@ html,body,#canvas{overscroll-behavior:none}
 #controls{flex:none;background:white;z-index:10}
 #dirty{display:inline-block;margin-left:6px;vertical-align:middle;box-shadow:0 0 0 1px white}
 .sheetbar{padding:0;gap:3px}
-#sheets{min-width:0;overflow-x:auto}
+.sheet-strip{display:flex;align-items:stretch;min-width:0;height:100%;overflow-x:auto;overscroll-behavior-x:contain}
+#sheets,#addSheet{flex:none}
+#addSheet{padding:0 12px}
 #sheets button{white-space:nowrap;padding:0 10px}
 .query{margin-left:auto;position:relative;flex:none;padding-right:6px}
 .query input{font-size:16px;width:clamp(110px,32vw,240px);border:1px solid var(--line);border-radius:7px;padding:6px 28px 6px 8px}
 .query input::-webkit-search-cancel-button{display:none}
 #reset-search{position:absolute;right:6px;top:0;border:none;background:none;font-size:18px;padding:5px}
-.toolbar,#sheets{scrollbar-width:none}
-.toolbar::-webkit-scrollbar,#sheets::-webkit-scrollbar{display:none}
+.toolbar,.sheet-strip{scrollbar-width:none}
+.toolbar::-webkit-scrollbar,.sheet-strip::-webkit-scrollbar{display:none}
 .toolbar:not([data-mode=grid])>#view-menu{display:block}
 #extend{display:inline-flex;align-items:center;gap:6px}
 #extend:before{content:"";width:15px;height:15px;border:1.5px dashed currentColor}
@@ -131,29 +135,26 @@ html,body,#canvas{overscroll-behavior:none}
 .file-section .pending{color:#176bd6;font-weight:600}
 .file-section .saved{color:#66716b}
 .exports{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-#canvas{overscroll-behavior:auto}
+#canvas{min-height:0;overscroll-behavior:auto}
 @media(pointer:coarse){
-  html,body{position:static;height:auto;overflow:visible;overscroll-behavior:auto;overflow-anchor:none}
-  body{display:block}
-  body>main{transform:none;display:block;width:max-content;min-width:100%;padding-top:var(--controls-height,150px)}
-  #controls{position:fixed;inset:0 0 auto;width:100vw}
-  #canvas{overflow:visible;min-height:calc(100svh - var(--controls-height));padding-bottom:env(safe-area-inset-bottom)}
-  .grid th{top:calc(var(--controls-height) / var(--scale,1))}
-  .grid tbody tr:first-child td{top:calc(var(--controls-height) / var(--scale,1) + 29px)}
-  .source-wrap{width:100vw;height:70svh}
+  /* The canvas is the only scroll surface for the spreadsheet. Native pan and
+     edge bounce carry the cells and both rulers together; the page stays put. */
+  html,body{width:100%;height:100%;overflow:hidden;overflow-anchor:none}
+  body{height:100svh}
+  .grid th,.grid .row-number,.grid tbody tr:first-child td{position:relative;inset:auto;z-index:auto}
 }
 </style></head><body>
 <main><div id="controls"><span hidden id="saveStatus"></span><section class="heading"><div class="name"><input id="title" aria-label="Workbook title" value="Customer operations"></div><div class="actions"><button id="identity" data-server>Sign in</button><button id="server-files" data-server>Files</button><button id="server-save" data-server>Save</button><button id="share" data-server class="primary">Share<span hidden id="dirty" role="status" aria-label="Unsaved edits" title="Unsaved edits"></span></button><button id="comments" data-server hidden>Comments</button><button id="app-info">App</button><button id="cloud">☁ Files</button></div></section>
 <input type="file" id="file" accept=".md,.txt" hidden>
-<div class="sheetbar"><div id="sheets"></div><button id="addSheet" title="Add sheet">＋</button><div class="query"><input id="search" type="search" placeholder="Search" aria-label="Search"><button hidden id="reset-search" aria-label="Clear search">×</button></div></div><div class="toolbar"><button id="view-menu" popovertarget="view-options">View</button>
+<div class="sheetbar"><div class="sheet-strip"><div id="sheets"></div><button id="addSheet" aria-label="Add sheet" title="Add sheet">＋</button></div><div class="query"><input id="search" type="search" placeholder="Search" aria-label="Search"><button hidden id="reset-search" aria-label="Clear search">×</button></div></div><div class="toolbar-wrap"><div class="toolbar"><button id="view-menu" popovertarget="view-options">View</button>
 
 <button id="import" title="Import Markdown">↥</button>
 
 <button id="extend" title="Select range" aria-expanded="false"><span id="range-label"></span></button><button id="edit-selected" title="Edit cells">Edit</button><button id="delete-selected" title="Clear values">Delete</button>
 
-<button id="undo" title="Undo (⌘Z)">↶</button><button id="redo" title="Redo (⌘⇧Z)">↷</button><i></i><button data-format="bold" title="Bold"><b>B</b></button><button data-format="italic" title="Italic"><em>I</em></button><button data-format="underline" title="Underline"><u>U</u></button><i></i><label title="Text color" class="color">A<input id="textColor" type="color" value="#263b35" aria-label="Text color"></label><label title="Cell fill" class="color">▨<input id="fillColor" type="color" value="#e4f2e9" aria-label="Cell fill"></label><i></i><select id="cellType" aria-label="Cell display"><option value="text">Plain text</option><option value="email">Email</option><option value="phone">Phone</option><option value="date">Date</option><option value="time">Time</option><option value="duration">Duration</option><option value="dates">Date range</option><option value="number">Number</option><option value="currency">Currency (€)</option><option value="percent">Percent</option><option value="pill">Tag</option><option value="rating">Rating</option><option value="checkbox">Checkbox</option></select><select id="align" aria-label="Text alignment"><option value="left">Align left</option><option value="center">Center</option><option value="right">Align right</option></select><button id="clearFormat" title="Clear formatting">Clear style</button><span class="toolbar-spacer"></span><button id="addRow">Append row</button><button id="addColumn">Append column</button></div>
+<button id="undo" title="Undo (⌘Z)">↶</button><button id="redo" title="Redo (⌘⇧Z)">↷</button><i></i><button data-format="bold" title="Bold"><b>B</b></button><button data-format="italic" title="Italic"><em>I</em></button><button data-format="underline" title="Underline"><u>U</u></button><i></i><label title="Text color" class="color">A<input id="textColor" type="color" value="#263b35" aria-label="Text color"></label><label title="Cell fill" class="color">▨<input id="fillColor" type="color" value="#e4f2e9" aria-label="Cell fill"></label><i></i><select id="cellType" aria-label="Cell display"><option value="text">Plain text</option><option value="email">Email</option><option value="phone">Phone</option><option value="date">Date</option><option value="time">Time</option><option value="duration">Duration</option><option value="dates">Date range</option><option value="number">Number</option><option value="currency">Currency (€)</option><option value="percent">Percent</option><option value="pill">Tag</option><option value="rating">Rating</option><option value="checkbox">Checkbox</option></select><select id="align" aria-label="Text alignment"><option value="left">Align left</option><option value="center">Center</option><option value="right">Align right</option></select><button id="clearFormat" title="Clear formatting">Clear style</button><span class="toolbar-spacer"></span><button id="addRow">Append row</button><button id="addColumn">Append column</button></div></div>
 <div id="range-tools" hidden><input id="range-input" placeholder="A1:C5" aria-label="Selection range"><button data-dir="0,-1" aria-label="Extend left">←</button><button data-dir="-1,0" aria-label="Extend up">↑</button><button data-dir="1,0" aria-label="Extend down">↓</button><button data-dir="0,1" aria-label="Extend right">→</button></div></div><div popover id="view-options"><label>Display <select id="mode" aria-label="View"><option value="grid">Grid</option><option value="preview">Preview</option><option value="source">Source</option></select></label><label><input id="manual" type="checkbox"> Enable manual zoom</label><label>Grid zoom <select id="zoom" aria-label="Grid zoom"></select></label></div><div hidden class="formula"><input id="address" aria-label="Selected cell or range" value="A1"><span>ƒx</span><input id="formula" data-cell-editor-launcher aria-label="Cell value" placeholder="Select a cell to start editing"></div>
-<div id="canvas" tabindex="0" aria-label="Spreadsheet"></div></main><div id="toast" role="status"></div><script type="application/json" id="workbook-data">{"format":1,"savedAt":"2026-12-06T00:51:43.436Z","id":"6f8c344a-2625-4b0c-bf32-6d9b3f7ad60b","engine":"1.4.0","markdown":"---\ntitle: \"Customer operations\"\nformat: table/1\n---\n\n# Table: \"Customers\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Company\"\nB1: \"Contact\"\nC1: \"Email\"\nD1: \"Status\"\nE1: \"Revenue\"\nF1: \"Health\"\nG1: \"Active\"\nA2: \"Acme Studio\"\nB2: \"Olivia Martin\"\nC2: \"olivia@example.com\"\nD2: \"Active\"\nE2: \"24500\"\nF2: \"5\"\nG2: \"true\"\nA3: \"Linear\"\nB3: \"Jackson Lee\"\nC3: \"jackson@example.com\"\nD3: \"Active\"\nE3: \"18200\"\nF3: \"4\"\nG3: \"true\"\nA4: \"Notion\"\nB4: \"Sophia Brown\"\nC4: \"sophia@example.com\"\nD4: \"Onboarding\"\nE4: \"12800\"\nF4: \"5\"\nG4: \"true\"\nA5: \"Vercel\"\nB5: \"Noah Williams\"\nC5: \"noah@example.com\"\nD5: \"Active\"\nE5: \"32400\"\nF5: \"5\"\nG5: \"true\"\nA6: \"Figma\"\nB6: \"Emma Davis\"\nC6: \"emma@example.com\"\nD6: \"Active\"\nE6: \"28600\"\nF6: \"4\"\nG6: \"true\"\nA7: \"Arc\"\nB7: \"Liam Wilson\"\nC7: \"liam@example.com\"\nD7: \"Paused\"\nE7: \"8400\"\nF7: \"3\"\nG7: \"false\"\nA8: \"Framer\"\nB8: \"Isabella Moore\"\nC8: \"isabella@example.com\"\nD8: \"Onboarding\"\nE8: \"15600\"\nF8: \"4\"\nG8: \"true\"\nA9: \"Raycast\"\nB9: \"James Taylor\"\nC9: \"james@example.com\"\nD9: \"Active\"\nE9: \"9600\"\nF9: \"5\"\nG9: \"true\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\ncolor: \"#607a63\"\n\nA2:A9\nbold: true\n\nC2:C9\ncolor: \"#87938b\"\n\nD2:D9\ntype: \"pill\"\n\nE2:E9\ntype: \"currency\"\nalign: \"right\"\n\nF2:F9\ntype: \"rating\"\n\nG2:G9\ntype: \"checkbox\"\nalign: \"center\"\n\n---\n\n# Table: \"Orders\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Order\"\nB1: \"Customer\"\nC1: \"Amount\"\nD1: \"Paid\"\nA2: \"#1042\"\nB2: \"Acme Studio\"\nC2: \"12500\"\nD2: \"true\"\nA3: \"#1043\"\nB3: \"Linear\"\nC3: \"8400\"\nD3: \"false\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\n\nC2:C30\ntype: \"currency\"\n\nD2:D30\ntype: \"checkbox\"\n"}</script><script type="module">const modules={};
+<div id="canvas" tabindex="0" aria-label="Spreadsheet"></div></main><div id="toast" role="status"></div><script type="application/json" id="workbook-data">{"format":1,"savedAt":"2026-12-06T00:51:43.436Z","id":"6f8c344a-2625-4b0c-bf32-6d9b3f7ad60b","engine":"1.4.1","markdown":"---\ntitle: \"Customer operations\"\nformat: table/1\n---\n\n# Table: \"Customers\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Company\"\nB1: \"Contact\"\nC1: \"Email\"\nD1: \"Status\"\nE1: \"Revenue\"\nF1: \"Health\"\nG1: \"Active\"\nA2: \"Acme Studio\"\nB2: \"Olivia Martin\"\nC2: \"olivia@example.com\"\nD2: \"Active\"\nE2: \"24500\"\nF2: \"5\"\nG2: \"true\"\nA3: \"Linear\"\nB3: \"Jackson Lee\"\nC3: \"jackson@example.com\"\nD3: \"Active\"\nE3: \"18200\"\nF3: \"4\"\nG3: \"true\"\nA4: \"Notion\"\nB4: \"Sophia Brown\"\nC4: \"sophia@example.com\"\nD4: \"Onboarding\"\nE4: \"12800\"\nF4: \"5\"\nG4: \"true\"\nA5: \"Vercel\"\nB5: \"Noah Williams\"\nC5: \"noah@example.com\"\nD5: \"Active\"\nE5: \"32400\"\nF5: \"5\"\nG5: \"true\"\nA6: \"Figma\"\nB6: \"Emma Davis\"\nC6: \"emma@example.com\"\nD6: \"Active\"\nE6: \"28600\"\nF6: \"4\"\nG6: \"true\"\nA7: \"Arc\"\nB7: \"Liam Wilson\"\nC7: \"liam@example.com\"\nD7: \"Paused\"\nE7: \"8400\"\nF7: \"3\"\nG7: \"false\"\nA8: \"Framer\"\nB8: \"Isabella Moore\"\nC8: \"isabella@example.com\"\nD8: \"Onboarding\"\nE8: \"15600\"\nF8: \"4\"\nG8: \"true\"\nA9: \"Raycast\"\nB9: \"James Taylor\"\nC9: \"james@example.com\"\nD9: \"Active\"\nE9: \"9600\"\nF9: \"5\"\nG9: \"true\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\ncolor: \"#607a63\"\n\nA2:A9\nbold: true\n\nC2:C9\ncolor: \"#87938b\"\n\nD2:D9\ntype: \"pill\"\n\nE2:E9\ntype: \"currency\"\nalign: \"right\"\n\nF2:F9\ntype: \"rating\"\n\nG2:G9\ntype: \"checkbox\"\nalign: \"center\"\n\n---\n\n# Table: \"Orders\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Order\"\nB1: \"Customer\"\nC1: \"Amount\"\nD1: \"Paid\"\nA2: \"#1042\"\nB2: \"Acme Studio\"\nC2: \"12500\"\nD2: \"true\"\nA3: \"#1043\"\nB3: \"Linear\"\nC3: \"8400\"\nD3: \"false\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\n\nC2:C30\ntype: \"currency\"\n\nD2:D30\ntype: \"checkbox\"\n"}</script><script type="module">const modules={};
 modules["model"]=await (async()=>{
 const col=n=>{let s='';for(;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};
 const pos=a=>{const m=/^([A-Z]+)([1-9]\d*)$/.exec(a);if(!m)throw Error('Invalid cell: '+a);return [Number(m[2]),[...m[1]].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)]};
@@ -162,7 +163,7 @@ function styleFor(t,address){let [r,c]=pos(address),s={};for(let rule of t.rules
 function serialize(w){return '---\ntitle: '+JSON.stringify(w.title)+'\nformat: table/1\n---\n\n'+w.tables.map(t=>'# Table: '+JSON.stringify(t.name)+'\nrows: '+(t.rows||30)+'\ncols: '+(t.cols||10)+'\n\n## Data\n\n'+Object.keys(t.cells).sort((a,b)=>{let x=pos(a),y=pos(b);return x[0]-y[0]||x[1]-y[1]}).map(k=>k+': '+JSON.stringify(t.cells[k])).join('\n')+'\n\n## Settings\n\n'+t.rules.map(r=>r.range+'\n'+Object.entries(r.settings).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')).join('\n\n')).join('\n\n---\n\n')+'\n'}
 function value(s){try{return JSON.parse(s)}catch{return s}}
 function parse(text){let title='Untitled workbook',tables=[],t=null,section='',rule=null;for(let [i,raw] of text.split('\n').entries()){let l=raw.trim();if(!l||l==='---'||l.startsWith('format:'))continue;if(!t&&l.startsWith('title:')){title=String(value(l.slice(6).trim()));continue}if(l.startsWith('# Table:')){t={name:String(value(l.slice(8).trim())),cells:{},rules:[],rows:30,cols:10};tables.push(t);section='';continue}if(t&&!section&&/^(rows|cols):/.test(l)){const [key,raw]=l.split(':');const n=Number(raw.trim());if(!Number.isInteger(n)||n<1||n>(key==='rows'?1000:100))throw Error('Invalid sheet dimensions');t[key]=n;continue}if(l==='## Data'){section='data';continue}if(l==='## Settings'){section='settings';rule=null;continue}if(!t)throw Error('Unexpected text on line '+(i+1));if(section==='data'){let m=/^([A-Z]+[1-9]\d*):\s?(.*)$/.exec(l);if(!m)throw Error('Invalid cell on line '+(i+1));let p=pos(m[1]);if(p[0]>1000||p[1]>100)throw Error('Maximum size is 1,000 rows × 100 columns');t.cells[m[1]]=String(value(m[2]));t.rows=Math.max(t.rows,p[0]);t.cols=Math.max(t.cols,p[1])}else if(section==='settings'){if(/^(?:[A-Z]+[1-9]\d*(?::[A-Z]+[1-9]\d*)?|[A-Z]+:[A-Z]+|[1-9]\d*:[1-9]\d*)$/.test(l)){bounds(l);rule={range:l,settings:{}};t.rules.push(rule)}else{let m=/^([\w-]+):\s*(.*)$/.exec(l);if(!m||!rule)throw Error('Invalid setting on line '+(i+1));rule.settings[m[1]]=value(m[2])}}else throw Error('Expected a Data or Settings heading on line '+(i+1))}if(!tables.length)throw Error('No tables found');return {title,tables}}
-function seed(){let rows=[['Company','Contact','Email','Status','Revenue','Health','Active'],['Acme Studio','Olivia Martin','olivia@example.com','Active','24500','5','true'],['Linear','Jackson Lee','jackson@example.com','Active','18200','4','true'],['Notion','Sophia Brown','sophia@example.com','Onboarding','12800','5','true'],['Vercel','Noah Williams','noah@example.com','Active','32400','5','true'],['Figma','Emma Davis','emma@example.com','Active','28600','4','true'],['Arc','Liam Wilson','liam@example.com','Paused','8400','3','false'],['Framer','Isabella Moore','isabella@example.com','Onboarding','15600','4','true'],['Raycast','James Taylor','james@example.com','Active','9600','5','true']];let cells={};rows.forEach((row,r)=>row.forEach((v,c)=>cells[col(c+1)+(r+1)]=v));return {title:'Customer operations',tables:[{name:'Customers',cells,rows:30,cols:10,rules:[{range:'1:1',settings:{bold:true,background:'#f0f5ee',color:'#607a63'}},{range:'A2:A9',settings:{bold:true}},{range:'C2:C9',settings:{color:'#87938b'}},{range:'D2:D9',settings:{type:'pill'}},{range:'E2:E9',settings:{type:'currency',align:'right'}},{range:'F2:F9',settings:{type:'rating'}},{range:'G2:G9',settings:{type:'checkbox',align:'center'}}]},{name:'Orders',rows:30,cols:10,cells:{A1:'Order',B1:'Customer',C1:'Amount',D1:'Paid',A2:'#1042',B2:'Acme Studio',C2:'12500',D2:'true',A3:'#1043',B3:'Linear',C3:'8400',D3:'false'},rules:[{range:'1:1',settings:{bold:true,background:'#f0f5ee'}},{range:'C2:C30',settings:{type:'currency'}},{range:'D2:D30',settings:{type:'checkbox'}}]}]}}
+function seed(){let rows=[['Company','Contact','Email','Status','Revenue','Health','Active'],['Acme Studio','Olivia Martin','olivia@acme.studio','Active','24500','5','true'],['Linear','Jackson Lee','jackson@linear.app','Active','18200','4','true'],['Notion','Sophia Brown','sophia@notion.so','Onboarding','12800','5','true'],['Vercel','Noah Williams','noah@vercel.com','Active','32400','5','true'],['Figma','Emma Davis','emma@figma.com','Active','28600','4','true'],['Arc','Liam Wilson','liam@arc.net','Paused','8400','3','false'],['Framer','Isabella Moore','isabella@framer.com','Onboarding','15600','4','true'],['Raycast','James Taylor','james@raycast.com','Active','9600','5','true']];let cells={};rows.forEach((row,r)=>row.forEach((v,c)=>cells[col(c+1)+(r+1)]=v));return {title:'Customer operations',tables:[{name:'Customers',cells,rows:30,cols:10,rules:[{range:'1:1',settings:{bold:true,background:'#f0f5ee',color:'#607a63'}},{range:'A2:A9',settings:{bold:true}},{range:'C2:C9',settings:{color:'#87938b'}},{range:'D2:D9',settings:{type:'pill'}},{range:'E2:E9',settings:{type:'currency',align:'right'}},{range:'F2:F9',settings:{type:'rating'}},{range:'G2:G9',settings:{type:'checkbox',align:'center'}}]},{name:'Orders',rows:30,cols:10,cells:{A1:'Order',B1:'Customer',C1:'Amount',D1:'Paid',A2:'#1042',B2:'Acme Studio',C2:'12500',D2:'true',A3:'#1043',B3:'Linear',C3:'8400',D3:'false'},rules:[{range:'1:1',settings:{bold:true,background:'#f0f5ee'}},{range:'C2:C30',settings:{type:'currency'}},{range:'D2:D30',settings:{type:'checkbox'}}]}]}}
 
 return {col,pos,bounds,styleFor,serialize,parse,seed};})();
 modules["permissions"]=await (async()=>{
@@ -774,7 +775,7 @@ function compoundWorkbook(blocks,size){
 
 return {csv,xls};})();
 modules["portable"]=await (async()=>{
-const version='1.4.0';
+const version='1.4.1';
 const tag='<script type="application/json" id="workbook-data">';
 const stringify=v=>JSON.stringify(v).replaceAll('<','\\u003c');
 const b64=bytes=>{let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s);};
@@ -1339,7 +1340,7 @@ canvas.addEventListener('touchmove',e=>{
 },{passive:false});
 for(const event of ['touchend','touchcancel'])canvas.addEventListener(event,()=>pinch=null);
 const toolbar=$('.toolbar'),tips=document.createElement('div');
-tips.id='tips';tips.setAttribute('aria-hidden','true');document.body.append(tips);
+tips.id='tips';tips.setAttribute('aria-hidden','true');toolbar.parentElement.append(tips);
 let touching=false;
 toolbar.addEventListener('touchstart',()=>touching=true,{passive:true});
 for(const event of ['touchend','touchcancel'])toolbar.addEventListener(event,()=>{
@@ -1348,19 +1349,19 @@ for(const event of ['touchend','touchcancel'])toolbar.addEventListener(event,()=
 toolbar.onscroll=()=>{
   if(!touching)return;
   tips.replaceChildren();
-  const edges=[0,0,0];
-  for(const item of toolbar.querySelectorAll('button,label,select,#search')){
-    const box=item.getBoundingClientRect(),center=box.left+box.width/2;
-    if(!box.width||center<0||center>innerWidth)continue;
+  const bar=toolbar.getBoundingClientRect();
+  let right=0;
+  for(const item of toolbar.querySelectorAll('button,label,select')){
+    const box=item.getBoundingClientRect(),center=box.left+box.width/2-bar.left;
+    if(!box.width||center<0||center>bar.width)continue;
     const tip=document.createElement('span');
     tip.textContent=(item.title||item.getAttribute('aria-label')||item.textContent).split(' (')[0];
     tips.append(tip);
-    const x=Math.max(2,Math.min(center-tip.offsetWidth/2,innerWidth-tip.offsetWidth-2));
-    const lane=Math.max(0,edges.findIndex(edge=>edge<=x));
-    edges[lane]=x+tip.offsetWidth+2;
-    tip.style.left=x+'px';tip.style.top=Math.max(0,box.top-21*(lane+1))+'px';
+    const x=Math.max(2,Math.min(center-tip.offsetWidth/2,bar.width-tip.offsetWidth-2));
+    if(x<right){tip.remove();continue;}
+    tip.style.left=x+'px';
+    right=x+tip.offsetWidth+3;
   }
-
 };
 
 // Confirm the chosen color explicitly, even when reusing the same swatch.
@@ -1418,8 +1419,5 @@ $('#delete-selected').onclick=()=>{
   const addresses=selectedAddresses();
   if(addresses.length)replaceCells(addresses,'');
 };
-new ResizeObserver(()=>{
-  document.documentElement.style.setProperty('--controls-height',$('#controls').offsetHeight+'px');
-}).observe($('#controls'));
 
 return {};})();</script></body></html>
