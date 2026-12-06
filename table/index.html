@@ -180,8 +180,40 @@ mark.search-hit{background:#ffdf77;color:inherit;border-radius:2px}
 body:not([data-editor-ready]) #controls :is(.toolbar,.sheetbar) :is(button,input,select),body:not([data-editor-ready]) #app-info{pointer-events:none;opacity:.65}
 body:not([data-editor-ready]) #share{opacity:1;pointer-events:auto}
 .share-tools{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+
+/* The sheet strip starts flush; its icon, title, View and row labels share one inset. */
+:root{--left-inset:12px}
+#controls{--share-width:84px;--version-width:64px;--command-gap:4px;
+  --commands-width:calc(var(--share-width) + var(--version-width) + var(--command-gap))}
+.heading,.sheetbar{padding-inline:0 var(--left-inset)}
+.heading .name{padding-inline-start:var(--left-inset)}
+.heading .actions{gap:var(--command-gap);justify-content:flex-end}
+.heading #share{width:var(--share-width);padding-inline:4px}
+.heading #app-info{width:var(--version-width);padding-inline:4px}
+#sheets button{display:inline-flex;align-items:center;gap:7px;padding-inline:var(--left-inset)}
+.sheet-icon{width:14px;height:14px;flex:none;border:1px solid currentColor;border-radius:1px;
+  background:linear-gradient(to right,transparent calc(100% - 1px),currentColor 0) 0 0/25% 100%,
+             linear-gradient(to bottom,transparent calc(100% - 1px),currentColor 0) 0 0/100% 25%}
+.toolbar{padding-inline-start:0}
+.toolbar #view-menu{padding-inline-start:var(--left-inset)}
+#canvas .grid .row-number{text-align:left;padding-inline:var(--left-inset) 0;top:auto}
+.grid thead [data-col].ruler-selected,#canvas .grid [data-row].ruler-selected{background:#d6eadd;color:#245a3f;font-weight:650}
+.grid .grid-add-col{width:48px;min-width:48px;max-width:48px;padding:0;background:#f7f9f6}
+.grid #addColumn,.grid #addRow{border:0;border-radius:0;background:transparent;color:var(--green);
+  padding:0;width:100%;height:100%;min-height:28px;font-weight:650}
+.grid #addColumn{font-size:18px}
+.grid #addRow{text-align:left;font-size:10px}
+.grid #addColumn:hover,.grid #addRow:hover{background:#e8f2ea}
+.grid tfoot td{background:#f7f9f6}
+.grid tfoot .grid-add-row-fill{width:auto;min-width:0;max-width:none;padding:0}
+@media not (pointer:coarse){
+  #canvas .grid tbody tr:first-child .row-number{top:29px;z-index:6}
+}
+@media(pointer:coarse){
+  #canvas .grid :is(th,.row-number){position:relative;inset:auto;z-index:auto}
+}
 </style></head><body>
-<main><div id="controls"><span hidden id="saveStatus"></span><section class="heading"><div class="name"><input id="title" aria-label="Workbook title" value="Workbook" readonly></div><div class="actions"><button id="share" type="button" class="primary" popovertarget="readonly-share">Share<span id="preview-alert" aria-label="Workbook preview" title="Workbook preview">!</span><span hidden id="dirty" role="status" aria-label="Unsaved edits" title="Unsaved edits"></span></button><button id="app-info" aria-disabled="true">v1.4.2</button></div></section>
+<main><div id="controls"><span hidden id="saveStatus"></span><section class="heading"><div class="name"><input id="title" aria-label="Workbook title" value="Workbook" readonly></div><div class="actions"><button id="share" type="button" class="primary" popovertarget="readonly-share">Share<span id="preview-alert" aria-label="Workbook preview" title="Workbook preview">!</span><span hidden id="dirty" role="status" aria-label="Unsaved edits" title="Unsaved edits"></span></button><button id="app-info" aria-disabled="true">v0.4.2</button></div></section>
 <input type="file" id="file" accept=".md,.txt" hidden>
 <div class="sheetbar" inert><div class="sheet-strip"><div id="sheets"></div><button id="addSheet" aria-label="Add sheet" title="Add sheet">＋</button></div><div class="query"><input id="search" type="search" placeholder="Search" aria-label="Search"><button hidden id="reset-search" aria-label="Clear search">×</button></div></div><div class="toolbar-wrap" inert><div class="toolbar"><button id="view-menu" popovertarget="view-options">View</button>
 
@@ -189,10 +221,10 @@ body:not([data-editor-ready]) #share{opacity:1;pointer-events:auto}
 
 <button id="extend" title="Select range" aria-expanded="false"><span id="range-label"></span></button><button id="edit-selected" title="Edit cells">Edit</button><button id="delete-selected" title="Clear values">Delete</button>
 
-<button id="undo" title="Undo (⌘Z)">↶</button><button id="redo" title="Redo (⌘⇧Z)">↷</button><i></i><button type="button" id="text-format" title="Text formatting" aria-expanded="false" aria-controls="text-tools">Text</button><button type="button" id="colors" title="Text and background color">Colors</button><i></i><select id="cellType" aria-label="Cell display"><option value="text">Plain text</option><option value="email">Email</option><option value="phone">Phone</option><option value="date">Date</option><option value="time">Time</option><option value="duration">Duration</option><option value="dates">Date range</option><option value="number">Number</option><option value="currency">Currency (€)</option><option value="percent">Percent</option><option value="pill">Tag</option><option value="rating">Rating</option><option value="checkbox">Checkbox</option></select><button id="clearFormat" title="Clear formatting">Clear style</button><span class="toolbar-spacer"></span><button id="addRow">Append row</button><button id="addColumn">Append column</button></div></div>
+<button id="undo" title="Undo (⌘Z)">↶</button><button id="redo" title="Redo (⌘⇧Z)">↷</button><i></i><button type="button" id="text-format" title="Text formatting" aria-expanded="false" aria-controls="text-tools">Text</button><button type="button" id="colors" title="Text and background color">Colors</button><i></i><select id="cellType" aria-label="Cell display"><option value="text">Plain text</option><option value="email">Email</option><option value="phone">Phone</option><option value="date">Date</option><option value="time">Time</option><option value="duration">Duration</option><option value="dates">Date range</option><option value="number">Number</option><option value="currency">Currency (€)</option><option value="percent">Percent</option><option value="pill">Tag</option><option value="rating">Rating</option><option value="checkbox">Checkbox</option></select><button id="clearFormat" title="Clear formatting">Clear style</button></div></div>
 <div id="range-tools" hidden><input id="range-input" placeholder="A1:C5" aria-label="Selection range"><button data-dir="0,-1" aria-label="Extend left">←</button><button data-dir="-1,0" aria-label="Extend up">↑</button><button data-dir="1,0" aria-label="Extend down">↓</button><button data-dir="0,1" aria-label="Extend right">→</button></div><div id="text-tools" role="group" aria-label="Text formatting" hidden><button type="button" data-format="bold" title="Bold" aria-label="Bold" aria-pressed="false"><b>B</b></button><button type="button" data-format="italic" title="Italic" aria-label="Italic" aria-pressed="false"><em>I</em></button><button type="button" data-format="underline" title="Underline" aria-label="Underline" aria-pressed="false"><u>U</u></button><select id="align" aria-label="Text alignment"><option value="left">Align left</option><option value="center">Center</option><option value="right">Align right</option></select></div></div><div popover id="view-options"><label>Display <select id="mode" aria-label="View"><option value="grid">Grid</option><option value="preview">Preview</option><option value="source">Source</option></select></label><label><input id="manual" type="checkbox"> Enable manual zoom</label><label>Grid zoom <select id="zoom" aria-label="Grid zoom"></select></label></div><div hidden class="formula"><input id="address" aria-label="Selected cell or range" value="A1"><span>ƒx</span><input id="formula" data-cell-editor-launcher aria-label="Cell value" placeholder="Select a cell to start editing"></div>
 <div id="canvas" tabindex="0" aria-label="Spreadsheet"><section id="workbook-preview" class="workbook-preview" aria-label="Workbook preview"><p class="preview-message">This viewer is not displaying the workbook data. Open the HTML file in a browser that runs JavaScript to view or edit a copy.</p><p class="preview-status"><strong>File status</strong> · Read-only file saved locally</p></section></div></main>
-<div id="readonly-share" class="preview-share" popover><div class="cloud-heading"><h2>Share</h2><button type="button" popovertarget="readonly-share" popovertargetaction="hide" aria-label="Close">×</button></div><section class="file-section"><h3>File status</h3><strong>Read-only file saved locally</strong><p class="preview-message">This viewer is not displaying the workbook data. Open the HTML file in a browser that runs JavaScript to view or edit a copy.</p></section></div><div id="toast" role="status"></div><script type="application/json" id="workbook-data">{"format":1,"savedAt":"2026-12-06T00:51:43.436Z","id":"6f8c344a-2625-4b0c-bf32-6d9b3f7ad60b","engine":"1.4.2","markdown":"---\ntitle: \"Customer operations\"\nformat: table/1\n---\n\n# Table: \"Customers\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Company\"\nB1: \"Contact\"\nC1: \"Email\"\nD1: \"Status\"\nE1: \"Revenue\"\nF1: \"Health\"\nG1: \"Active\"\nA2: \"Acme Studio\"\nB2: \"Olivia Martin\"\nC2: \"olivia@example.com\"\nD2: \"Active\"\nE2: \"24500\"\nF2: \"5\"\nG2: \"true\"\nA3: \"Linear\"\nB3: \"Jackson Lee\"\nC3: \"jackson@example.com\"\nD3: \"Active\"\nE3: \"18200\"\nF3: \"4\"\nG3: \"true\"\nA4: \"Notion\"\nB4: \"Sophia Brown\"\nC4: \"sophia@example.com\"\nD4: \"Onboarding\"\nE4: \"12800\"\nF4: \"5\"\nG4: \"true\"\nA5: \"Vercel\"\nB5: \"Noah Williams\"\nC5: \"noah@example.com\"\nD5: \"Active\"\nE5: \"32400\"\nF5: \"5\"\nG5: \"true\"\nA6: \"Figma\"\nB6: \"Emma Davis\"\nC6: \"emma@example.com\"\nD6: \"Active\"\nE6: \"28600\"\nF6: \"4\"\nG6: \"true\"\nA7: \"Arc\"\nB7: \"Liam Wilson\"\nC7: \"liam@example.com\"\nD7: \"Paused\"\nE7: \"8400\"\nF7: \"3\"\nG7: \"false\"\nA8: \"Framer\"\nB8: \"Isabella Moore\"\nC8: \"isabella@example.com\"\nD8: \"Onboarding\"\nE8: \"15600\"\nF8: \"4\"\nG8: \"true\"\nA9: \"Raycast\"\nB9: \"James Taylor\"\nC9: \"james@example.com\"\nD9: \"Active\"\nE9: \"9600\"\nF9: \"5\"\nG9: \"true\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\ncolor: \"#607a63\"\n\nA2:A9\nbold: true\n\nC2:C9\ncolor: \"#87938b\"\n\nD2:D9\ntype: \"pill\"\n\nE2:E9\ntype: \"currency\"\nalign: \"right\"\n\nF2:F9\ntype: \"rating\"\n\nG2:G9\ntype: \"checkbox\"\nalign: \"center\"\n\n---\n\n# Table: \"Orders\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Order\"\nB1: \"Customer\"\nC1: \"Amount\"\nD1: \"Paid\"\nA2: \"#1042\"\nB2: \"Acme Studio\"\nC2: \"12500\"\nD2: \"true\"\nA3: \"#1043\"\nB3: \"Linear\"\nC3: \"8400\"\nD3: \"false\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\n\nC2:C30\ntype: \"currency\"\n\nD2:D30\ntype: \"checkbox\"\n"}</script><script type="module">const modules={};
+<div id="readonly-share" class="preview-share" popover><div class="cloud-heading"><h2>Share</h2><button type="button" popovertarget="readonly-share" popovertargetaction="hide" aria-label="Close">×</button></div><section class="file-section"><h3>File status</h3><strong>Read-only file saved locally</strong><p class="preview-message">This viewer is not displaying the workbook data. Open the HTML file in a browser that runs JavaScript to view or edit a copy.</p></section></div><div id="toast" role="status"></div><script type="application/json" id="workbook-data">{"format":1,"savedAt":"2026-12-06T00:51:43.436Z","id":"6f8c344a-2625-4b0c-bf32-6d9b3f7ad60b","engine":"0.4.2","markdown":"---\ntitle: \"Customer operations\"\nformat: table/1\n---\n\n# Table: \"Customers\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Company\"\nB1: \"Contact\"\nC1: \"Email\"\nD1: \"Status\"\nE1: \"Revenue\"\nF1: \"Health\"\nG1: \"Active\"\nA2: \"Acme Studio\"\nB2: \"Olivia Martin\"\nC2: \"olivia@example.com\"\nD2: \"Active\"\nE2: \"24500\"\nF2: \"5\"\nG2: \"true\"\nA3: \"Linear\"\nB3: \"Jackson Lee\"\nC3: \"jackson@example.com\"\nD3: \"Active\"\nE3: \"18200\"\nF3: \"4\"\nG3: \"true\"\nA4: \"Notion\"\nB4: \"Sophia Brown\"\nC4: \"sophia@example.com\"\nD4: \"Onboarding\"\nE4: \"12800\"\nF4: \"5\"\nG4: \"true\"\nA5: \"Vercel\"\nB5: \"Noah Williams\"\nC5: \"noah@example.com\"\nD5: \"Active\"\nE5: \"32400\"\nF5: \"5\"\nG5: \"true\"\nA6: \"Figma\"\nB6: \"Emma Davis\"\nC6: \"emma@example.com\"\nD6: \"Active\"\nE6: \"28600\"\nF6: \"4\"\nG6: \"true\"\nA7: \"Arc\"\nB7: \"Liam Wilson\"\nC7: \"liam@example.com\"\nD7: \"Paused\"\nE7: \"8400\"\nF7: \"3\"\nG7: \"false\"\nA8: \"Framer\"\nB8: \"Isabella Moore\"\nC8: \"isabella@example.com\"\nD8: \"Onboarding\"\nE8: \"15600\"\nF8: \"4\"\nG8: \"true\"\nA9: \"Raycast\"\nB9: \"James Taylor\"\nC9: \"james@example.com\"\nD9: \"Active\"\nE9: \"9600\"\nF9: \"5\"\nG9: \"true\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\ncolor: \"#607a63\"\n\nA2:A9\nbold: true\n\nC2:C9\ncolor: \"#87938b\"\n\nD2:D9\ntype: \"pill\"\n\nE2:E9\ntype: \"currency\"\nalign: \"right\"\n\nF2:F9\ntype: \"rating\"\n\nG2:G9\ntype: \"checkbox\"\nalign: \"center\"\n\n---\n\n# Table: \"Orders\"\nrows: 30\ncols: 10\n\n## Data\n\nA1: \"Order\"\nB1: \"Customer\"\nC1: \"Amount\"\nD1: \"Paid\"\nA2: \"#1042\"\nB2: \"Acme Studio\"\nC2: \"12500\"\nD2: \"true\"\nA3: \"#1043\"\nB3: \"Linear\"\nC3: \"8400\"\nD3: \"false\"\n\n## Settings\n\n1:1\nbold: true\nbackground: \"#f0f5ee\"\n\nC2:C30\ntype: \"currency\"\n\nD2:D30\ntype: \"checkbox\"\n"}</script><script type="module">const modules={};
 modules["model"]=await (async()=>{
 const col=n=>{let s='';for(;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};
 const pos=a=>{const m=/^([A-Z]+)([1-9]\d*)$/.exec(a);if(!m)throw Error('Invalid cell: '+a);return [Number(m[2]),[...m[1]].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)]};
@@ -814,7 +846,12 @@ function compoundWorkbook(blocks,size){
 
 return {csv,xls};})();
 modules["portable"]=await (async()=>{
-const version='1.4.2';
+const version='0.4.2';
+// Published 1.x labels predate the reset to 0.x. File format stays at 1.
+function compareEditorVersions(a,b){
+  const era=v=>/^1\./.test(v)&&v.localeCompare('1.4.2',undefined,{numeric:true})<=0?0:1;
+  return era(a)-era(b)||a.localeCompare(b,undefined,{numeric:true});
+}
 const tag='<script type="application/json" id="workbook-data">';
 const stringify=v=>JSON.stringify(v).replaceAll('<','\\u003c');
 const b64=bytes=>{let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s);};
@@ -862,7 +899,7 @@ function askPassword(title,confirmPassword=false){
   });
 }
 
-return {version,seal,unseal,packageHTML,download,askPassword};})();
+return {version,compareEditorVersions,seal,unseal,packageHTML,download,askPassword};})();
 modules["merge-review"]=await (async()=>{
 // Values and labels from a workbook are always text, including HTML-like cells.
 // Only the server's preview determines the conflict set and the reviewed revision.
@@ -1014,7 +1051,7 @@ const {mountCloud}=modules["cloud"];
 const {createCellEditor,focusWithoutScroll}=modules["cell-editor"];
 const {col,pos,bounds,styleFor,serialize,parse,seed}=modules["model"];
 const {csv,xls}=modules["exports"];
-const {version,packageHTML,askPassword,seal,unseal,download}=modules["portable"];
+const {version,compareEditorVersions,packageHTML,askPassword,seal,unseal,download}=modules["portable"];
 const template='<!doctype html>\n'+document.documentElement.outerHTML;
 const embedded=JSON.parse(document.getElementById('workbook-data')?.textContent||'null');
 const localFile=!['http:','https:'].includes(location.protocol);
@@ -1059,7 +1096,43 @@ function mutate(fn,refresh=render){const before=JSON.stringify(state),previousAc
 function history(back){let from=back?undo:redo,to=back?redo:undo;if(!from.length)return;const next=JSON.parse(from[from.length-1]);const error=sharing?.editError(state,next);if(error){toast(error);return;}to.push(JSON.stringify(state));state=JSON.parse(from.pop());active=Math.min(active,state.tables.length-1);save();render()}
 function formatted(v,s){if(v==null||v==='')return '';let type=s.type||s.render;if(type==='pill')return `<span class="pill" data-value="${esc(v)}">${esc(v)}</span>`;if(type==='rating'){let n=Math.max(0,Math.min(5,Number(v)||0));return `<span class="rating">${'★'.repeat(n)}<span style="opacity:.25">${'★'.repeat(5-n)}</span></span>`}if(type==='checkbox'||type==='boolean')return `<span class="check ${v==='true'?'checked':''}" role="checkbox" aria-checked="${v==='true'}">${v==='true'?'✓':''}</span>`;if(type==='currency'&&Number.isFinite(+v))return new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(+v);if(type==='number'&&Number.isFinite(+v))return new Intl.NumberFormat('en-IE').format(+v);if(type==='percent'&&Number.isFinite(+v))return (+v*100).toFixed(0)+'%';return esc(v)}
 function styling(s){let e=[];if(s.bold||s.fontWeight)e.push('font-weight:'+(s.bold?600:400));if(s.italic)e.push('font-style:italic');if(s.underline)e.push('text-decoration:underline');if(/^#[0-9a-f]{6}$/i.test(s.color||''))e.push('color:'+s.color);if(/^#[0-9a-f]{6}$/i.test(s.background||''))e.push('background-color:'+s.background);if(['left','center','right'].includes(s.align))e.push('text-align:'+s.align);return e.join(';')}
-function renderContent(){let t=table();$('#title').value=state.title;$('#mode').value=view;$('.query').hidden=view!=='grid';$('.toolbar').dataset.mode=view;$('#range-tools').hidden=view!=='grid'||$('#extend').getAttribute('aria-expanded')!=='true';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('selected',b.dataset.view===view));$('#sheets').innerHTML=state.tables.map((t,i)=>`<button class="${i===active?'active':''}" data-sheet="${i}">▦ &nbsp;<span class="sheet-name">${esc(t.name)}</span></button>`).join('');document.querySelectorAll('[data-sheet]').forEach(b=>{b.onclick=()=>{active=+b.dataset.sheet;selectionAxis=null;anchor=end=[2,1];render()};b.ondblclick=()=>{if(sharing&&!sharing.canStructure())return;let n=prompt('Sheet name',table().name);if(n?.trim())mutate(()=>table().name=n.trim())}});$('.formula').style.display=view==='grid'?'flex':'none';if(view==='source'){ $('#canvas').innerHTML='<div class="source-wrap"><div class="source-top">Workbook Markdown · one address per cell · later range rules override earlier ones<button id="apply" class="primary">Apply changes</button></div><textarea class="source" aria-label="Markdown source" spellcheck="false"></textarea></div>';$('.source').value=serialize(state);$('#apply').onclick=()=>{try{let next=parse($('.source').value);mutate(()=>{state=next;active=Math.min(active,state.tables.length-1)});toast('Source applied')}catch(e){toast(e.message)}};return}if(view==='preview'){let coords=Object.keys(t.cells).map(pos),rows=Math.max(1,...coords.map(p=>p[0])),cols=Math.max(1,...coords.map(p=>p[1]));$('#canvas').innerHTML=`<div class="preview"><p>WORKBOOK / ${esc(state.title)}</p><h2>${esc(t.name)}</h2><table>${Array.from({length:rows},(_,r)=>'<tr>'+Array.from({length:cols},(_,c)=>{let a=col(c+1)+(r+1),s=styleFor(t,a);return `<${r?'td':'th'} style="${styling(s)}">${formatted(t.cells[a],s)}</${r?'td':'th'}>`}).join('')+'</tr>').join('')}</table></div>`;return}let scroll=[$('#canvas').scrollLeft,$('#canvas').scrollTop];let h='<table class="grid" role="grid"><thead><tr><th></th>';for(let c=1;c<=t.cols;c++)h+=`<th data-col="${c}">${col(c)}</th>`;h+='</tr></thead><tbody>';for(let r=1;r<=t.rows;r++){h+=`<tr><td class="row-number" data-row="${r}">${r}</td>`;for(let c=1;c<=t.cols;c++){let a=col(c)+r,s=styleFor(t,a);h+=`<td role="gridcell" data-cell="${a}" style="${styling(s)}" title="${esc(t.cells[a]||'')}">${formatted(t.cells[a],s)}</td>`}h+='</tr>'}$('#canvas').innerHTML=h+'</tbody></table>';$('#canvas').scrollLeft=scroll[0];$('#canvas').scrollTop=scroll[1];updateSelection();}
+function renderContent(){let t=table();$('#title').value=state.title;$('#mode').value=view;$('.query').hidden=view!=='grid';$('.toolbar').dataset.mode=view;$('#range-tools').hidden=view!=='grid'||$('#extend').getAttribute('aria-expanded')!=='true';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('selected',b.dataset.view===view));$('#sheets').innerHTML=state.tables.map((t,i)=>`<button class="${i===active?'active':''}" data-sheet="${i}"><span class="sheet-icon" aria-hidden="true"></span><span class="sheet-name">${esc(t.name)}</span></button>`).join('');document.querySelectorAll('[data-sheet]').forEach(b=>{b.onclick=()=>{active=+b.dataset.sheet;selectionAxis=null;anchor=end=[2,1];render()};b.ondblclick=()=>{if(sharing&&!sharing.canStructure())return;let n=prompt('Sheet name',table().name);if(n?.trim())mutate(()=>table().name=n.trim())}});$('.formula').style.display=view==='grid'?'flex':'none';if(view==='source'){ $('#canvas').innerHTML='<div class="source-wrap"><div class="source-top">Workbook Markdown · one address per cell · later range rules override earlier ones<button id="apply" class="primary">Apply changes</button></div><textarea class="source" aria-label="Markdown source" spellcheck="false"></textarea></div>';$('.source').value=serialize(state);$('#apply').onclick=()=>{try{let next=parse($('.source').value);mutate(()=>{state=next;active=Math.min(active,state.tables.length-1)});toast('Source applied')}catch(e){toast(e.message)}};return}if(view==='preview'){let coords=Object.keys(t.cells).map(pos),rows=Math.max(1,...coords.map(p=>p[0])),cols=Math.max(1,...coords.map(p=>p[1]));$('#canvas').innerHTML=`<div class="preview"><p>WORKBOOK / ${esc(state.title)}</p><h2>${esc(t.name)}</h2><table>${Array.from({length:rows},(_,r)=>'<tr>'+Array.from({length:cols},(_,c)=>{let a=col(c+1)+(r+1),s=styleFor(t,a);return `<${r?'td':'th'} style="${styling(s)}">${formatted(t.cells[a],s)}</${r?'td':'th'}>`}).join('')+'</tr>').join('')}</table></div>`;return}renderGrid(t);}
+function renderGrid(t){
+  const scroll=[canvas.scrollLeft,canvas.scrollTop];
+  const structural=sharing?.canStructure()??(!workbook?.access||['owner','table'].includes(workbook.access.role));
+  const appendRow=structural&&t.rows<1000, appendCol=structural&&t.cols<100;
+  let h='<table class="grid" role="grid"><thead><tr><th></th>';
+  for(let c=1;c<=t.cols;c++)h+=`<th scope="col" data-col="${c}">${col(c)}</th>`;
+  if(appendCol)h+='<th class="grid-add-col"><button type="button" id="addColumn" aria-label="Add column">+</button></th>';
+  h+='</tr></thead><tbody>';
+  for(let r=1;r<=t.rows;r++){
+    h+=`<tr><th scope="row" class="row-number" data-row="${r}">${r}</th>`;
+    for(let c=1;c<=t.cols;c++){
+      const a=col(c)+r,s=styleFor(t,a);
+      h+=`<td role="gridcell" data-cell="${a}" style="${styling(s)}" title="${esc(t.cells[a]||'')}">${formatted(t.cells[a],s)}</td>`;
+    }
+    if(appendCol)h+='<td class="grid-add-col" aria-hidden="true"></td>';
+    h+='</tr>';
+  }
+  h+='</tbody>';
+  if(appendRow)h+=`<tfoot><tr><td class="row-number"><button type="button" id="addRow" aria-label="Add row">New</button></td><td class="grid-add-row-fill" colspan="${t.cols+Number(appendCol)}" aria-hidden="true"></td></tr></tfoot>`;
+  canvas.innerHTML=h+'</table>';
+  if(appendRow)$('#addRow').onclick=()=>expandGrid('rows',1000);
+  if(appendCol)$('#addColumn').onclick=()=>expandGrid('cols',100);
+  canvas.scrollLeft=scroll[0];canvas.scrollTop=scroll[1];
+  updateSelection();
+}
+function expandGrid(axis,limit){
+  if(table()[axis]>=limit||(sharing&&!sharing.canStructure()))return;
+  cellEditor.finish(true,{focusGrid:false});
+  mutate(()=>{
+    const t=table();
+    t[axis]++;
+    if(axis==='rows'&&selectionAxis==='col')end=[t.rows,end[1]];
+    if(axis==='cols'&&selectionAxis==='row')end=[end[0],t.cols];
+  });
+}
+
 function render(){
   if(hosted&&!sharing?.info()){
     previewMessage('Sign in or unlock this cloud-backed workbook to display the data.');
@@ -1071,7 +1144,20 @@ function render(){
   $('#preview-alert').hidden=true;
   renderContent();filterRows();sharing?.refreshUI();
 }
-function updateSelection(){if(sharing)$('#formula').readOnly=!sharing.canCell(active,addr(anchor));let t=table(),b=selectionBounds(),nums=[],count=0,q=$('#search').value.toLowerCase();document.querySelectorAll('[data-cell]').forEach(td=>{let [r,c]=pos(td.dataset.cell),sel=r>=b[0]&&r<=b[2]&&c>=b[1]&&c<=b[3],v=t.cells[td.dataset.cell];td.classList.toggle('selected',sel);td.setAttribute('aria-selected',String(sel));td.classList.toggle('current',td.dataset.cell===addr(anchor));if(sel&&v){count++;if(Number.isFinite(+v))nums.push(+v)}});$('#address').value=range();$('#formula').value=t.cells[addr(anchor)]||'';$('#range-label').textContent=$('#range-input').value=range();let s=styleFor(t,addr(anchor));document.querySelectorAll('[data-format]').forEach(b=>{const on=!!s[b.dataset.format];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});$('#cellType').value=s.type||'text';$('#align').value=s.align||'left';$('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length}
+function updateSelection(){if(sharing)$('#formula').readOnly=!sharing.canCell(active,addr(anchor));let t=table(),b=selectionBounds(),nums=[],count=0;updateRulerSelection(b);document.querySelectorAll('[data-cell]').forEach(td=>{let [r,c]=pos(td.dataset.cell),sel=r>=b[0]&&r<=b[2]&&c>=b[1]&&c<=b[3],v=t.cells[td.dataset.cell];td.classList.toggle('selected',sel);td.setAttribute('aria-selected',String(sel));td.classList.toggle('current',td.dataset.cell===addr(anchor));if(sel&&v){count++;if(Number.isFinite(+v))nums.push(+v)}});$('#address').value=range();$('#formula').value=t.cells[addr(anchor)]||'';$('#range-label').textContent=$('#range-input').value=range();let s=styleFor(t,addr(anchor));document.querySelectorAll('[data-format]').forEach(b=>{const on=!!s[b.dataset.format];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});$('#cellType').value=s.type||'text';$('#align').value=s.align||'left';$('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length}
+function updateRulerSelection(b){
+  const selectedRange=range();
+  const wholeRow=/^\d+:\d+$/.test(selectedRange);
+  const wholeCol=/^[A-Z]+:[A-Z]+$/.test(selectedRange);
+  for(const [selector,key,from,to,whole] of [['[data-row]','row',b[0],b[2],wholeRow],['[data-col]','col',b[1],b[3],wholeCol]]){
+    for(const header of canvas.querySelectorAll(selector)){
+      const index=Number(header.dataset[key]);
+      const selected=!!whole&&index>=from&&index<=to;
+      header.classList.toggle('ruler-selected',selected);
+      header.setAttribute('aria-selected',String(selected));
+    }
+  }
+}
 function select(p,extend=false){p=[Math.max(1,Math.min(table().rows,p[0])),Math.max(1,Math.min(table().cols,p[1]))];if(!extend)anchor=p;selectionAxis=null;end=p;updateSelection()}
 // Editing leaves the grid DOM and scroll position intact. The separate editor
 // owns keyboard positioning; commits still go through the existing permissions.
@@ -1206,7 +1292,7 @@ document.addEventListener('pointercancel', event => {
 for(const type of ['mousedown','click'])canvas.addEventListener(type,event=>{
   if(event.target.closest('[data-cell], [data-row], [data-col]'))event.preventDefault();
 });
-$('#canvas').onkeydown=e=>{if(editing||view!=='grid')return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();history(!e.shiftKey);return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'){e.preventDefault();format({bold:!styleFor(table(),addr(anchor)).bold});return}let dirs={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],Tab:[0,e.shiftKey?-1:1]};if(dirs[e.key]){e.preventDefault();let d=dirs[e.key];select([end[0]+d[0],end[1]+d[1]],e.shiftKey&&e.key!=='Tab')}else if(e.key==='Enter'||e.key==='F2'){e.preventDefault();edit()}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();$('#delete-selected').click()}else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();edit(e.key)}};
+$('#canvas').onkeydown=e=>{if(editing||view!=='grid'||e.target.closest('button'))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();history(!e.shiftKey);return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'){e.preventDefault();format({bold:!styleFor(table(),addr(anchor)).bold});return}let dirs={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],Tab:[0,e.shiftKey?-1:1]};if(dirs[e.key]){e.preventDefault();let d=dirs[e.key];select([end[0]+d[0],end[1]+d[1]],e.shiftKey&&e.key!=='Tab')}else if(e.key==='Enter'||e.key==='F2'){e.preventDefault();edit()}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();$('#delete-selected').click()}else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();edit(e.key)}};
 $('#canvas').addEventListener('copy',e=>{if(editing||view!=='grid')return;let b=selectionBounds(),out=[];for(let r=b[0];r<=b[2];r++){let row=[];for(let c=b[1];c<=b[3];c++)row.push(table().cells[col(c)+r]||'');out.push(row.join('\t'))}e.clipboardData.setData('text/plain',out.join('\n'));e.preventDefault()});
 $('#canvas').addEventListener('paste',e=>{if(editing||view!=='grid')return;e.preventDefault();let rows=e.clipboardData.getData('text/plain').replace(/\r/g,'').replace(/\n$/,'').split('\n').map(r=>r.split('\t'));if(anchor[0]+rows.length>1001||anchor[1]+Math.max(...rows.map(r=>r.length))>101){toast('Maximum size is 1,000 rows × 100 columns');return}mutate(()=>{rows.forEach((row,r)=>row.forEach((v,c)=>table().cells[col(anchor[1]+c)+(anchor[0]+r)]=v));table().rows=Math.max(table().rows,anchor[0]+rows.length-1);table().cols=Math.max(table().cols,anchor[1]+Math.max(...rows.map(r=>r.length))-1)});toast('Pasted '+rows.length+' rows')});
 $('#formula').addEventListener('pointerdown', event => { event.preventDefault(); edit(); });
@@ -1221,7 +1307,7 @@ $('#formula').onchange=e=>{let v=e.target.value;mutate(()=>table().cells[addr(an
     updateSelection();
   }catch(err){updateSelection();toast(err.message)}
 };
-$('#title').onchange=e=>mutate(()=>state.title=e.target.value||'Untitled workbook');$('#undo').onclick=()=>history(true);$('#redo').onclick=()=>history(false);document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>format({[b.dataset.format]:!styleFor(table(),addr(anchor))[b.dataset.format]},{focusGrid:false}));$('#cellType').onchange=e=>format({type:e.target.value});$('#align').onchange=e=>format({align:e.target.value},{focusGrid:false});$('#clearFormat').onclick=()=>format({bold:false,italic:false,underline:false,color:null,background:null,align:'left',type:'text'});$('#addRow').onclick=()=>{if(table().rows<1000)mutate(()=>table().rows++)};$('#addColumn').onclick=()=>{if(table().cols<100)mutate(()=>table().cols++)};$('#addSheet').onclick=()=>mutate(()=>{state.tables.push({name:'Sheet '+(state.tables.length+1),cells:{},rules:[],rows:30,cols:10});active=state.tables.length-1;selectionAxis=null;anchor=end=[1,1]});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(view==='source'&&$('.source')?.value!==serialize(state)&&!confirm('Discard unapplied source changes?'))return;view=b.dataset.view;render()});$('#search').oninput=filterRows;$('#import').onclick=()=>$('#file').click();$('#file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let next=parse(await f.text());mutate(()=>{state=next;active=0;selectionAxis=null;anchor=end=[1,1];cloud?.detached()});toast('Workbook imported')}catch(err){toast(err.message)}e.target.value=''};render();
+$('#title').onchange=e=>mutate(()=>state.title=e.target.value||'Untitled workbook');$('#undo').onclick=()=>history(true);$('#redo').onclick=()=>history(false);document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>format({[b.dataset.format]:!styleFor(table(),addr(anchor))[b.dataset.format]},{focusGrid:false}));$('#cellType').onchange=e=>format({type:e.target.value});$('#align').onchange=e=>format({align:e.target.value},{focusGrid:false});$('#clearFormat').onclick=()=>format({bold:false,italic:false,underline:false,color:null,background:null,align:'left',type:'text'});$('#addSheet').onclick=()=>mutate(()=>{state.tables.push({name:'Sheet '+(state.tables.length+1),cells:{},rules:[],rows:30,cols:10});active=state.tables.length-1;selectionAxis=null;anchor=end=[1,1]});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(view==='source'&&$('.source')?.value!==serialize(state)&&!confirm('Discard unapplied source changes?'))return;view=b.dataset.view;render()});$('#search').oninput=filterRows;$('#import').onclick=()=>$('#file').click();$('#file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let next=parse(await f.text());mutate(()=>{state=next;active=0;selectionAxis=null;anchor=end=[1,1];cloud?.detached()});toast('Workbook imported')}catch(err){toast(err.message)}e.target.value=''};render();
 
 cloud=mountCloud({
   getText:()=>serialize(state),
@@ -1354,14 +1440,14 @@ $('#app-info').onclick=async()=>{
     const response=await fetch('https://raw.githubusercontent.com/berto/berto.com/HEAD/table/index.html',{cache:'no-store'});
     const latest=(await response.text()).match(/"engine":"([\d.]+)"/)?.[1];
     if(!latest)throw Error('Could not check the public release. Open the latest editor above.');
-    filePanel.querySelector('[role=status]').textContent=latest.localeCompare(version,undefined,{numeric:true})>0?'Update available · v'+latest:'Current public release · v'+latest;
+    filePanel.querySelector('[role=status]').textContent=compareEditorVersions(latest,version)>0?'Update available · v'+latest:'Current public release · v'+latest;
   });
   const read=()=>readCopy($('#app-copy').files[0]);
   panelAction('#from-newer',async()=>{
     if(view==='source'&&$('.source').value!==serialize(state))throw Error('Apply source edits first.');
     const copy=await read();if(!copy)return;
     const next=copy.payload.engine;
-    if(!next||next.localeCompare(version,undefined,{numeric:true})<=0)throw Error('Choose a document with a newer editor.');
+    if(!next||compareEditorVersions(next,version)<=0)throw Error('Choose a document with a newer editor.');
     // Use only the public runtime, never executable code from a selected file.
     const response=await fetch('https://raw.githubusercontent.com/berto/berto.com/HEAD/table/index.html',{cache:'no-store'});
     const runtime=await response.text();
@@ -1369,7 +1455,7 @@ $('#app-info').onclick=async()=>{
     const payload={...filePayload(),engine:next};
     if(await saveHTML(payload,payload.protected,undefined,runtime))filePanel.close();
   });
-  panelAction('#upgrade-copy',async()=>{const copy=await read();if(!copy)return;if((copy.payload.engine||"0").localeCompare(version,undefined,{numeric:true})>0)throw Error("Open the newer document and select this workbook there.");const updated={...copy.payload,engine:version};if(await saveHTML(updated,updated.protected||!!copy.password,copy.password))filePanel.close();});
+  panelAction('#upgrade-copy',async()=>{const copy=await read();if(!copy)return;if(compareEditorVersions(copy.payload.engine||"0",version)>0)throw Error("Open the newer document and select this workbook there.");const updated={...copy.payload,engine:version};if(await saveHTML(updated,updated.protected||!!copy.password,copy.password))filePanel.close();});
   if(doc)panelAction('#merge-copy',async()=>{
     const copy=await read();if(!copy)return;
     const preview=await sharing.previewMerge(copy.payload);
@@ -1445,6 +1531,32 @@ function markSearchText(root,terms){
     if(merged.length){fragment.append(raw.slice(cursor));node.replaceWith(fragment);}
   }
 }
+function sheetHasSearchHit(sheet,terms,matches,display,collect){
+  const rows=new Map();
+  for(const [address,value] of Object.entries(sheet.cells)){
+    if(value==null||value==='')continue;
+    const [row,column]=pos(address);
+    if(row>sheet.rows||column>sheet.cols)continue;
+    const raw=normalizeSearch(String(value));
+    let visible='';
+    const style=styleFor(sheet,address);
+    if(['currency','number','percent','rating'].includes(style.type||style.render)){
+      display.innerHTML=formatted(value,style);
+      visible=normalizeSearch(display.textContent);
+    }
+    if(!terms.some(term=>raw.includes(term)||visible.includes(term)))continue;
+    if(!rows.has(row))rows.set(row,[]);
+    rows.get(row).push(raw,visible);
+  }
+  let found=false;
+  for(const [row,values] of rows){
+    if(!matches(values))continue;
+    if(!collect)return true;
+    found=true;
+    collect.add(row);
+  }
+  return found;
+}
 function filterRows(){
   const search=$('#search');
   const terms=view==='grid'?[...new Set(normalizeSearch(search.value).split(/\s+/).filter(Boolean))]:[];
@@ -1452,10 +1564,17 @@ function filterRows(){
   const tabs=$('#sheets');
   clearSearchHighlights(tabs);
   let tabMatches=0;
+  const display=document.createElement('span');
+  const matches=rows=>terms.every(term=>rows.some(value=>value.includes(term)));
+  const activeMatches=new Set();
   for(const button of tabs.querySelectorAll('[data-sheet]')){
     const label=button.querySelector('.sheet-name');
     const name=normalizeSearch(label.textContent);
-    button.hidden=!terms.every(term=>name.includes(term));
+    const byName=matches([name]);
+    const sheet=state.tables[Number(button.dataset.sheet)];
+    const byContent=terms.length&&sheetHasSearchHit(sheet,terms,matches,display,
+      Number(button.dataset.sheet)===active?activeMatches:null);
+    button.hidden=!byName&&!byContent;
     if(!button.hidden){
       tabMatches++;
       if(terms.length)markSearchText(label,terms);
@@ -1467,18 +1586,14 @@ function filterRows(){
   for(const row of canvas.querySelectorAll('tbody tr')){
     const number=Number(row.cells[0].dataset.row);
     const cells=terms.length?Array.from(row.querySelectorAll('[data-cell]')):[];
-    const values=cells.flatMap(cell=>[
-      normalizeSearch(table().cells[cell.dataset.cell]||''),
-      normalizeSearch(cell.textContent),
-    ]);
-    row.hidden=number!==1&&!terms.every(term=>values.some(value=>value.includes(term)));
+    row.hidden=number!==1&&terms.length>0&&!activeMatches.has(number);
     if(!row.hidden){
       if(number!==1){first??=number;recordMatches++;}
       if(terms.length)for(const cell of cells)markSearchText(cell,terms);
     }
   }
   if(canvas.querySelector('[data-cell="'+addr(anchor)+'"]')?.parentElement.hidden)select([first||1,anchor[1]]);
-  if(terms.length)search.setAttribute('aria-description',`${recordMatches} matching rows in this sheet, ${tabMatches} matching tab names`);
+  if(terms.length)search.setAttribute('aria-description',`${recordMatches} matching rows in this sheet, ${tabMatches} matching tabs`);
   else search.removeAttribute('aria-description');
 }
 $('#mode').onchange=e=>{
