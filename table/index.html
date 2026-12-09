@@ -262,19 +262,6 @@ body:not([data-editor-ready]) #share{opacity:1;pointer-events:auto}
 .custom-swatch{display:grid;place-items:center;position:relative;background:conic-gradient(#d67a9a,#f3d16f,#a6d7a3,#86b7f4,#d67a9a);font-weight:700;cursor:pointer}
 .custom-swatch input{opacity:0;position:absolute;inset:0;width:100%;height:100%;padding:0;cursor:pointer}
 .custom-swatch:focus-within{outline:2px solid var(--green);outline-offset:1px}
-@media(pointer:coarse){
-  /* Keep the browser's real document scroller (and Safari address bar)
-     but don't bounce the rest of the page at the document boundary. */
-  html,body{overscroll-behavior-y:none}
-  #canvas{overscroll-behavior-x:none}
-  #canvas[data-grid-bounce] .grid{position:relative;transform:translate(var(--pull-x,0px),var(--pull-y,0px))}
-  #canvas[data-grid-bounce="return"] .grid{transition:transform 150ms ease-out}
-  #canvas[data-pulled-left] .grid::before{content:"";position:absolute;inset:0 auto 0 0;width:1px;background:#d3dcd5;pointer-events:none;z-index:7}
-}
-@media(prefers-reduced-motion:reduce){
-  #canvas[data-grid-bounce="return"] .grid{transition:none}
-}
-
 .toolbar #view-menu{padding-inline:9px}
 .toolbar #import{padding-inline-start:var(--left-inset)}
 #color-tools{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
@@ -302,13 +289,13 @@ body:not([data-editor-ready]) #share{opacity:1;pointer-events:auto}
 html,body{height:100%;overflow:hidden}
 body{display:flex;min-height:0}
 body>main{display:flex;flex-direction:column;min-height:0}
-#canvas{overflow:auto;overscroll-behavior:none}
-#canvas .grid thead th,#canvas .grid tbody tr:first-child td{position:relative;top:auto}
-#canvas .grid tbody tr:first-child .row-number{top:auto;z-index:2}
-#canvas[data-grid-bounce] .grid{position:relative;transform:translate(var(--pull-x,0px),var(--pull-y,0px))}
-#canvas[data-grid-bounce="return"] .grid{transition:transform 150ms ease-out}
-#canvas[data-grid-bounce] .grid{outline:1px solid var(--line);outline-offset:-1px}
-#canvas[data-pulled-left] .grid::before{display:none}
+/* Only the sheet scrolls. Leave momentum and the edge effect to the browser. */
+#canvas{overflow:auto;overscroll-behavior:contain;touch-action:auto}
+#canvas .grid thead th{position:sticky;top:0;z-index:5}
+#canvas .grid .row-number{position:sticky;left:0;top:auto;z-index:3}
+#canvas .grid thead th:first-child{left:0;z-index:6}
+#canvas .grid tbody tr:first-child td{position:relative;top:auto}
+#canvas .grid tbody tr:first-child .row-number{top:auto}
 </style></head><body>
 <main><div id="controls"><span hidden id="saveStatus"></span><section class="heading"><div class="name"><input id="title" aria-label="Workbook title" value="Workbook" readonly></div><div class="actions"><button id="share" type="button" class="primary" popovertarget="readonly-share">Share<span id="preview-alert" aria-label="Workbook preview" title="Workbook preview">!</span><span hidden id="dirty" role="status" aria-label="Unsaved edits" title="Unsaved edits"></span></button><button id="app-info" aria-disabled="true">v0.4.6</button></div></section>
 <input type="file" id="file" accept=".csv,.xls,.xlsx,.md,.txt,text/csv,text/markdown,text/plain,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
@@ -2334,75 +2321,15 @@ function setZoom(n){
 zoom.onchange=()=>setZoom(+zoom.value);
 let pinch;
 function distance(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);}
-canvas.addEventListener('touchstart',e=>{
-  if($('#manual').checked&&view==='grid'&&e.touches.length===2){
+function startManualPinch(e){
+  if(view==='grid'&&e.touches.length===2){
     e.preventDefault();pinch={distance:distance(e.touches),scale:+zoom.value};
   }
-},{passive:false});
-canvas.addEventListener('touchmove',e=>{
-  if(pinch&&e.touches.length===2){e.preventDefault();setZoom(pinch.scale*distance(e.touches)/pinch.distance);}
-},{passive:false});
-for(const event of ['touchend','touchcancel'])canvas.addEventListener(event,()=>pinch=null);
-
-// A pull beginning at a scroll boundary can stretch the grid and rulers,
-// without scrolling or drawing any part of the browser UI ourselves.
-let edgePull,returnTimer;
-function releaseGridPull(){
-  edgePull=null;
-  if(!canvas.hasAttribute('data-grid-bounce'))return;
-  canvas.dataset.gridBounce='return';
-  canvas.style.setProperty('--pull-x','0px');
-  canvas.style.setProperty('--pull-y','0px');
-  canvas.removeAttribute('data-pulled-left');
-  clearTimeout(returnTimer);
-  returnTimer=setTimeout(()=>canvas.removeAttribute('data-grid-bounce'),165);
 }
-let wheelReturn;
-canvas.addEventListener('wheel',e=>{
-  if(view!=='grid'||e.ctrlKey||!e.cancelable)return;
-  const vertical=Math.abs(e.deltaY)>=Math.abs(e.deltaX);
-  const delta=vertical?e.deltaY:e.deltaX;
-  const offset=vertical?canvas.scrollTop:canvas.scrollLeft;
-  const max=vertical?canvas.scrollHeight-canvas.clientHeight:canvas.scrollWidth-canvas.clientWidth;
-  if(!delta||(delta<0?offset>1:offset<max-1))return;
-  e.preventDefault();clearTimeout(wheelReturn);clearTimeout(returnTimer);
-  const prop=vertical?'--pull-y':'--pull-x';
-  const previous=parseFloat(canvas.style.getPropertyValue(prop))||0;
-  canvas.dataset.gridBounce='pull';
-  canvas.style.setProperty(prop,Math.max(-55,Math.min(55,previous-delta*.35))+'px');
-  wheelReturn=setTimeout(releaseGridPull,70);
-},{passive:false});
-canvas.addEventListener('touchstart',e=>{
-  if(view!=='grid'||!matchMedia('(pointer:coarse)').matches||e.touches.length!==1){releaseGridPull();return;}
-  if(e.target.closest('button,input,select'))return;
-  const touch=e.touches[0],root=canvas;
-  edgePull={id:touch.identifier,x:touch.clientX,y:touch.clientY,axis:null,
-    top:root.scrollTop<=1,bottom:root.scrollTop>=root.scrollHeight-root.clientHeight-1,
-    left:canvas.scrollLeft<=1,right:canvas.scrollLeft>=canvas.scrollWidth-canvas.clientWidth-1};
-},{passive:true});
-canvas.addEventListener('touchmove',e=>{
-  if(!edgePull||pinch||e.touches.length!==1||!e.cancelable){releaseGridPull();return;}
-  const t=e.touches[0];
-  if(t.identifier!==edgePull.id)return;
-  const dx=t.clientX-edgePull.x,dy=t.clientY-edgePull.y;
-  if(!edgePull.axis){
-    if(Math.max(Math.abs(dx),Math.abs(dy))<5)return;
-    const axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
-    const outward=axis==='x'?(dx>0?edgePull.left:edgePull.right):(dy>0?edgePull.top:edgePull.bottom);
-    if(!outward){edgePull=null;return;}
-    edgePull.axis=axis;edgePull.direction=Math.sign(axis==='x'?dx:dy);
-  }
-  e.preventDefault();
-  if(gesture)gesture.cancelled=true;
-  const delta=edgePull.axis==='x'?dx:dy;
-  const eased=Math.sign(delta)===edgePull.direction?delta*.48/(1+Math.abs(delta)/160):0;
-  clearTimeout(returnTimer);
-  canvas.dataset.gridBounce='pull';
-  canvas.style.setProperty('--pull-x',(edgePull.axis==='x'?eased:0)+'px');
-  canvas.style.setProperty('--pull-y',(edgePull.axis==='y'?eased:0)+'px');
-  canvas.toggleAttribute('data-pulled-left',edgePull.axis==='x'&&eased>0);
-},{passive:false});
-for(const event of ['touchend','touchcancel'])canvas.addEventListener(event,releaseGridPull,{passive:true});
+function moveManualPinch(e){
+  if(pinch&&e.touches.length===2){e.preventDefault();setZoom(pinch.scale*distance(e.touches)/pinch.distance);}
+}
+function endManualPinch(){pinch=null;}
 
 const toolbar=$('.toolbar'),tips=document.createElement('div');
 tips.id='tips';tips.setAttribute('aria-hidden','true');toolbar.parentElement.append(tips);
@@ -2484,7 +2411,18 @@ $('#reset-search').onclick=()=>{$('#search').value='';filterRows();};
 zoom.disabled=true;
 $('#manual').onchange=e=>{
   zoom.disabled=!e.target.checked;
-  if(zoom.disabled)setZoom(100);
+  if(zoom.disabled){
+    canvas.removeEventListener('touchstart',startManualPinch);
+    canvas.removeEventListener('touchmove',moveManualPinch);
+    canvas.removeEventListener('touchend',endManualPinch);
+    canvas.removeEventListener('touchcancel',endManualPinch);
+    endManualPinch();setZoom(100);
+  }else{
+    canvas.addEventListener('touchstart',startManualPinch,{passive:false});
+    canvas.addEventListener('touchmove',moveManualPinch,{passive:false});
+    canvas.addEventListener('touchend',endManualPinch,{passive:true});
+    canvas.addEventListener('touchcancel',endManualPinch,{passive:true});
+  }
 };
 $('#view-menu').onclick=()=>{
   toggleToolbarPanel(null);
