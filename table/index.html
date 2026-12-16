@@ -389,6 +389,34 @@ table.grid.layout-grid{table-layout:fixed;width:max-content;min-width:0}
 #type-tools .paired-toggle .switch-track{display:block;width:28px;height:16px;border-radius:20px}
 #color-tools :is(#resize-row-tools,#resize-col-tools){width:auto;height:var(--submenu-control-height);padding-inline:9px;font:inherit;white-space:nowrap}
 
+#auto-type-label code{font:500 .9em ui-monospace,Menlo,monospace;background:#2744350e;border-radius:3px;padding:2px 4px}
+.toolbar #borders{display:inline-flex;align-items:center;justify-content:center}
+.toolbar #borders svg{width:14px;height:14px}
+.toolbar:not([data-mode=grid]) #borders{display:none}
+#type-tools :is(#date-type-control,#email-control,#date-format-control){display:inline-flex;align-items:center;gap:0;overflow:hidden;padding:0;border:1px solid var(--line);border-radius:6px;box-sizing:border-box;height:var(--submenu-control-height);background:white}
+#type-tools :is(#date-type-control,#email-control,#date-format-control)[hidden],#controls select[hidden],#color-tools button[hidden]{display:none!important}
+#type-tools :is(#date-type-control,#email-control,#date-format-control)>button{margin:0;border:0;border-radius:0;padding:0 8px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;height:100%;min-height:0;background:transparent}
+#type-tools :is(#date-type-control,#email-control,#date-format-control)>button:nth-child(2){border-left:1px solid var(--line);padding-inline:6px}
+#type-tools #date-type-control[data-active=true],#type-tools #email-control:has([aria-pressed=true]){background:#dfede3;color:var(--green)}
+#type-tools :is(#date-type-control,#email-control,#date-format-control)>button:is(:hover,[aria-expanded=true]){background:#224a3210;box-shadow:none}
+#color-tools :is(#resize-row-tools,#resize-col-tools),#text-tools #behavior-open{display:inline-flex;align-items:center;gap:6px}
+#view-options .view-switch{display:inline-flex;gap:0;padding:0;overflow:hidden;border:1px solid #bdcfc2;border-radius:5px;background:white}
+#view-options .view-switch button{border:0;border-right:1px solid #d6e0d9;background:transparent;border-radius:0;padding:0 10px;box-shadow:none}
+#view-options .view-switch button:last-child{border-right:0}
+#view-options .view-switch button:hover{background:#e2eee6}
+#view-options .view-switch button.selected{color:white;background:var(--green)}
+#view-options .zoom-control{border:1px solid var(--line);border-radius:6px;gap:2px;background:white;padding-left:7px;display:inline-flex;align-items:center}
+#view-options .zoom-control select{border:0;padding-left:4px;background-color:transparent}
+.tool-flyout{overflow:auto;overscroll-behavior:contain}
+.tool-flyout button[data-option]{display:flex;gap:12px;align-items:center;text-align:left;background:white;border:0;border-radius:4px;padding:6px 9px}
+.tool-flyout button[data-option]:hover,.tool-flyout button[data-option][aria-pressed=true]{background:#e7f0e9}
+.tool-flyout samp{margin-left:auto;font-size:12px;color:#577061;text-align:right}
+.tool-flyout .resize-line input,.tool-flyout .resize-line button{font:inherit;border:1px solid var(--line);border-radius:5px;height:32px;text-align:center;padding:0 8px;appearance:textfield;font-variant-numeric:tabular-nums}
+.resize-line input::-webkit-inner-spin-button,.resize-line input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.border-options{grid-template-columns:repeat(4,36px)}
+.border-options button{display:grid;place-items:center;width:36px;height:34px;padding:0}
+.border-options svg{width:21px;height:21px}
+
 /* Text behavior changes presentation only; logical values and addresses stay
    unchanged. This stylesheet follows the established grid and toolbar CSS. */
 .grid.layout-grid{font-size:14px;--cell-border-width:1px;--cell-top-padding:calc((36px - 1.4em)/2 + 1px);--cell-bottom-padding:calc((36px - 1.4em)/2 - 1px - var(--cell-border-width))}
@@ -589,13 +617,20 @@ table.grid.layout-grid{table-layout:fixed;width:max-content;min-width:0}
 .grid.layout-grid.measure-height .cell-value{max-height:none!important;white-space:pre-wrap!important;max-width:100%!important;width:auto!important}
 .grid.layout-grid.measure-height .dropdown-cell-values{flex-wrap:wrap}
 .grid.layout-grid .rating{font-size:16px;letter-spacing:1px;line-height:1}
-.grid.layout-grid button.cell-choice-option:hover{outline:none!important;box-shadow:none!important;border-color:transparent}
+.grid.layout-grid button.cell-choice-option:hover{outline:none!important;box-shadow:none!important}
+.grid.layout-grid .cell-choice-switch>.cell-choice-option:not(:last-child){border-right:1px solid #fff}
+.grid.layout-grid .cell-choice-switch>.cell-choice-option[aria-pressed=true]:hover{background:#185338}
+.grid.layout-grid{position:relative}
+.grid.layout-grid .border-layer{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible}
+.grid.layout-grid .add-image{display:inline-flex;align-items:center;gap:4px;font:inherit;line-height:inherit;vertical-align:top;padding:0 6px;border-radius:4px;background:#eef4ef;white-space:nowrap;min-height:0}
+.grid.layout-grid [data-resize-handle="row"][data-resize-edge="after"]:is(:hover,[data-hot]){background:linear-gradient(transparent 4px,#262626 4px 6px,transparent 6px)}
+.grid.layout-grid [data-resize-handle="col"][data-resize-edge="after"]:is(:hover,[data-hot]){background:linear-gradient(to right,transparent 4px,#262626 4px 6px,transparent 6px)}
 .grid.layout-grid .add-image{pointer-events:auto;font:inherit;color:var(--green);padding:0 5px;border:none;background:#edf5ee;border-radius:4px}
 .grid.layout-grid [data-pick-error=true]::before{content:"";position:absolute;top:0;right:0;width:10px;height:10px;clip-path:polygon(0 0,100% 0,100% 100%);background:#d32928;z-index:6;pointer-events:none}
-#canvas:not(:focus-within) .grid [data-cell].current,body.unfocused .grid [data-cell].current{outline-color:#929994}
-#canvas:not(:focus-within) .grid .compact-part.current::after,body.unfocused .grid .compact-part.current::after{border-color:#929994}
-#canvas:not(:focus-within) .grid .compact-part.selected::before,body.unfocused .grid .compact-part.selected::before{background-image:linear-gradient(#73807919,#73807919)}
-#canvas:not(:focus-within) .grid .selected,body.unfocused .grid .selected{background-image:linear-gradient(#73807919,#73807919)}
+#canvas:not(:focus-within) .grid [data-cell].current,body.unfocused .grid [data-cell].current{outline-color:#b8b8b8}
+#canvas:not(:focus-within) .grid .compact-part.current::after,body.unfocused .grid .compact-part.current::after{border-color:#b8b8b8}
+#canvas:not(:focus-within) .grid .compact-part.selected::before,body.unfocused .grid .compact-part.selected::before{background-image:linear-gradient(#88888812,#88888812)}
+#canvas:not(:focus-within) .grid .selected,body.unfocused .grid .selected{background-image:linear-gradient(#88888812,#88888812)}
 
 #canvas[data-over-resizer] :is([data-row],[data-col],.ruler-value){cursor:inherit!important}
 .grid.layout-grid.measure-cell-values [data-dropdown-values][hidden],.grid.layout-grid.measure-height [data-dropdown-values][hidden]{display:inline-flex!important}
@@ -627,7 +662,7 @@ table.grid.layout-grid{table-layout:fixed;width:max-content;min-width:0}
 .cell-editor.list-editor .list-item-row [data-list-value]{flex:1 1 0;min-width:0;width:100%;margin:0}
 .cell-editor.list-editor .list-item-row [data-list-value][type=checkbox]{flex:0 0 22px;width:22px;height:22px;margin:6px 0}
 .cell-editor.list-editor .list-item-row input,.cell-editor.list-editor .list-item-row select,.cell-editor.list-editor .list-item-row textarea{font-size:16px;border:1px solid var(--line);border-radius:5px;padding:7px 8px;background:white}
-.cell-editor.list-editor .list-item-row textarea{resize:vertical;min-height:36px;line-height:20px}
+.cell-editor.list-editor .list-item-row textarea{resize:none;min-height:36px;line-height:20px}
 .cell-editor.list-editor .remove-list-value{flex:0 0 32px;width:32px;height:34px;padding:0;border:0;background:transparent;font-size:21px}
 .cell-editor.list-editor #cell-list-add{grid-column:1/-1;justify-self:start;padding:6px 10px}
 .cell-editor.list-editor #cell-editor-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -671,7 +706,7 @@ table.grid.layout-grid{table-layout:fixed;width:max-content;min-width:0}
 .cell-editor .rich-value-label{display:grid;gap:4px;grid-column:1/-1;min-width:0;font:inherit;font-size:12px;font-weight:400;color:#65796d}
 .rich-value-label.rich-value-latitude,.rich-value-label.rich-value-longitude{grid-column:auto}
 .cell-editor .rich-value-fields :is(input:not([type=file]),textarea){display:block;width:100%;min-width:0;min-height:36px;font-size:16px;line-height:20px;padding:7px 8px;border:1px solid var(--line);border-radius:5px;background:white;color:#243a33}
-.rich-value-fields textarea{resize:vertical}
+.rich-value-fields textarea{resize:none}
 .cell-editor .rich-image-upload{display:grid;grid-column:1/-1;gap:5px;min-width:0;font:inherit;font-size:12px;font-weight:400;color:#65796d}
 .cell-editor .rich-image-upload input[type=file]{min-width:0;max-width:100%;padding:0;border:0;background:transparent;font-size:13px}
 .rich-image-upload input::file-selector-button{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:4px;color:#243a33;background:white;margin-right:8px;cursor:pointer}
@@ -773,25 +808,30 @@ table.grid.layout-grid{table-layout:fixed;width:max-content;min-width:0}
 .cell-editor.dropdown-editor #cell-dropdown-search{height:36px;align-self:start;margin-left:-1px}
 .cell-editor.dropdown-editor>:is(#cell-dropdown-clear,#cell-dropdown-configure,#cell-editor-done,#cell-editor-cancel){align-self:start;margin-top:4px}
 .dropdown-choice-row[aria-selected=true]:not(:hover){background:transparent}
+
+.cell-editor.single-row-editor.inline-editor,.cell-editor.dropdown-editor:not(.drop-bar-editor){box-shadow:0 0 0 1px #729982}
+.cell-editor.dropdown-editor>:is(#cell-editor-cancel,#cell-dropdown-configure){margin-inline-end:4px}
+.cell-editor.single-row-editor #cell-editor-cancel{margin-right:3px}
+.cell-editor.list-editor .list-item-row textarea,dialog .dropdown-config-row textarea{resize:none!important}
 </style></head><body>
-<main><div id="controls"><span hidden id="saveStatus"></span><section class="heading"><div class="name"><input id="title" aria-label="Workbook title" value="Workbook" readonly></div><div class="actions"><button id="share" type="button" class="primary" popovertarget="readonly-share">Share<span id="preview-alert" aria-label="Workbook preview" title="Workbook preview">!</span><span hidden id="dirty" role="status" aria-label="Unsaved edits" title="Unsaved edits"></span></button><button id="app-info" aria-disabled="true">v0.5.1</button></div></section>
+<main><div id="controls"><span hidden id="saveStatus"></span><section class="heading"><div class="name"><input id="title" aria-label="Workbook title" value="Workbook" readonly></div><div class="actions"><button id="share" type="button" class="primary" popovertarget="readonly-share">Share<span id="preview-alert" aria-label="Workbook preview" title="Workbook preview">!</span><span hidden id="dirty" role="status" aria-label="Unsaved edits" title="Unsaved edits"></span></button><button id="app-info" aria-disabled="true">v0.5.2</button></div></section>
 <input type="file" id="file" accept=".csv,.xls,.xlsx,.md,.txt,text/csv,text/markdown,text/plain,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <div class="sheetbar" inert><div class="sheet-strip"><div id="sheets"></div><button id="addSheet" aria-label="Add sheet" title="Add sheet">＋</button></div><div class="query"><input id="search" type="search" placeholder="Search" aria-label="Search"><button hidden id="reset-search" aria-label="Clear search">×</button></div></div><div class="toolbar-wrap" inert><div class="toolbar"><button type="button" class="icon-tool" id="undo" aria-label="Undo" title="Undo"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5 3 10l5 5M3 10h10a6 6 0 0 1 0 12" transform="translate(0 -2)"/></svg></button><button type="button" class="icon-tool" id="redo" aria-label="Redo" title="Redo"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m16 5 5 5-5 5m5-5H11a6 6 0 0 0 0 12" transform="translate(0 -2)"/></svg></button><i></i><button type="button" class="icon-tool" id="extend" aria-label="Selection" title="Selection" aria-expanded="false" aria-controls="range-tools"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 2"/></svg><span id="range-label"></span></button><button type="button" class="icon-tool" id="text-format" aria-label="Text formatting" title="Text formatting" aria-expanded="false" aria-controls="text-tools"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16m-3 0h6"/></svg></button><button type="button" class="icon-tool" id="colors" aria-label="Formatting" title="Formatting" aria-expanded="false" aria-controls="color-tools"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13v6H4zM17 7h3v6h-8v2m-2 0h4v6h-4z"/></svg></button><button id="borders" title="Cell borders" aria-label="Cell borders"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor"><path d="M1 1h16v16H1z" stroke-width="1.5"/><path d="M9 1v16M1 9h16" stroke-dasharray="2 1"/></svg></button><button type="button" class="icon-tool" id="clearFormat" aria-label="Clear formatting" title="Clear formatting"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16m-3 0h6M3 21 21 3"/></svg></button><i></i><button type="button" class="type-control" id="type-menu" title="Cell type" aria-label="Cell type" aria-expanded="false" aria-controls="type-tools"><span id="type-glyph" aria-hidden="true">Type (T)</span></button><i></i><button id="import" title="Import CSV, XLS, XLSX, MD or TXT">Import</button><i></i><button type="button" id="view-menu" aria-expanded="false" aria-controls="view-options">View</button></div></div>
 <div id="range-tools" hidden>
 <label class="selection-name" for="range-input">Edit selection</label><input id="range-input" size="1" placeholder="A1:C5" aria-label="Selection range" autocomplete="off" spellcheck="false"><button data-dir="0,-1" aria-label="Extend left">←</button><button data-dir="-1,0" aria-label="Extend up">↑</button><button data-dir="1,0" aria-label="Extend down">↓</button><button data-dir="0,1" aria-label="Extend right">→</button>
 <span class="submenu-separator" id="move-separator" aria-hidden="true"></span><span id="move-tools"><span id="move-label">Move</span><button id="move-before"></button><button id="move-after"></button></span>
-<span class="submenu-separator" aria-hidden="true"></span><span>Edit cells</span><button type="button" class="icon-tool" id="edit-selected" aria-label="Edit cells" title="Edit cells"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4M4 20l5-1 11-11a2 2 0 0 0-4-4L5 15z"/></svg></button><button type="button" class="icon-tool" id="clear-selected" aria-label="Clear values" title="Clear values"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 19-4-4a2 2 0 0 1 0-3l7-7a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-5 5H8Zm1-12 8 8m-2 4h6"/></svg></button><span class="submenu-separator" id="layout-separator" aria-hidden="true"></span><button type="button" id="merge-cells" title="Merge selected cells">Merge cells</button><button type="button" id="unmerge-cells" title="Unmerge selected cells">Unmerge cells</button><button type="button" id="compact-columns" title="Show two or three columns together while keeping their cells separate">Compact columns</button><button type="button" id="expand-columns" title="Show compact columns separately">Unmerge columns</button><button type="button" class="icon-tool" id="delete-axis" aria-label="Delete rows or columns" title="Delete rows or columns" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button></div><div id="text-tools" role="group" aria-label="Text formatting" hidden><button type="button" data-format="bold" title="Bold" aria-label="Bold" aria-pressed="false"><b>B</b></button><button type="button" data-format="italic" title="Italic" aria-label="Italic" aria-pressed="false"><em>I</em></button><button type="button" data-format="underline" title="Underline" aria-label="Underline" aria-pressed="false"><u>U</u></button><div class="align-tools" role="group" aria-label="Text alignment"><button type="button" data-align="left" title="Align left" aria-label="Align left" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h10M4 15h16M4 20h10"/></svg></button><button type="button" data-align="center" title="Align center" aria-label="Align center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M7 10h10M4 15h16M7 20h10"/></svg></button><button type="button" data-align="right" title="Align right" aria-label="Align right" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16m-10 5h10M4 15h16m-10 5h10"/></svg></button></div><div class="vertical-align-tools" role="group" aria-label="Vertical alignment"><button type="button" data-vertical-align="top" aria-label="Align top" title="Align top" aria-pressed="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16M8 9h8M8 13h8M8 17h8"/></svg></button><button type="button" data-vertical-align="middle" aria-label="Align center vertically" title="Align center vertically" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h3m10 0h3M8 5h8M8 9h8M8 15h8M8 19h8"/></svg></button><button type="button" data-vertical-align="bottom" aria-label="Align bottom" title="Align bottom" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M8 7h8M8 11h8M8 15h8"/></svg></button></div><label class="submenu-control" for="cell-behavior"><select id="cell-behavior" aria-label="Cell content"><option value="default">Doc default (Enlarge and wrap cell)</option><option value="smart">Enlarge and wrap cell</option><option value="wrap">Wrap</option><option value="truncate">Truncate</option><option value="overflow">Overflow</option></select></label><button id="resize-row-tools">Resize row ▾</button><button id="resize-col-tools">Resize col ▾</button></div><div id="color-tools" aria-label="Text and background color" role="group" hidden></div><div id="type-tools" role="group" aria-label="Cell types" hidden>
-<label class="submenu-control" for="value-mode"><select id="value-mode" aria-label="Value mode"><option value="single">Single-value cell</option><option value="list">List</option><option value="dropdown">Dropdown</option><option value="switch">Switch button</option><option value="radio">Radio buttons</option><option value="checklist">Checklist</option></select></label>
+<span class="submenu-separator" aria-hidden="true"></span><span>Edit cells</span><button type="button" class="icon-tool" id="edit-selected" aria-label="Edit cells" title="Edit cells"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4M4 20l5-1 11-11a2 2 0 0 0-4-4L5 15z"/></svg></button><button type="button" class="icon-tool" id="clear-selected" aria-label="Clear values" title="Clear values"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 19-4-4a2 2 0 0 1 0-3l7-7a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-5 5H8Zm1-12 8 8m-2 4h6"/></svg></button><span class="submenu-separator" id="layout-separator" aria-hidden="true"></span><button type="button" id="merge-cells" title="Merge selected cells">Merge cells</button><button type="button" id="unmerge-cells" title="Unmerge selected cells">Unmerge cells</button><button type="button" id="compact-columns" title="Show two or three columns together while keeping their cells separate">Compact columns</button><button type="button" id="expand-columns" title="Show compact columns separately">Unmerge columns</button><button type="button" class="icon-tool" id="delete-axis" aria-label="Delete rows or columns" title="Delete rows or columns" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button></div><div id="text-tools" role="group" aria-label="Text formatting" hidden><button type="button" data-format="bold" title="Bold" aria-label="Bold" aria-pressed="false"><b>B</b></button><button type="button" data-format="italic" title="Italic" aria-label="Italic" aria-pressed="false"><em>I</em></button><button type="button" data-format="underline" title="Underline" aria-label="Underline" aria-pressed="false"><u>U</u></button><div class="align-tools" role="group" aria-label="Text alignment"><button type="button" data-align="left" title="Align left" aria-label="Align left" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h10M4 15h16M4 20h10"/></svg></button><button type="button" data-align="center" title="Align center" aria-label="Align center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M7 10h10M4 15h16M7 20h10"/></svg></button><button type="button" data-align="right" title="Align right" aria-label="Align right" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16m-10 5h10M4 15h16m-10 5h10"/></svg></button></div><div class="vertical-align-tools" role="group" aria-label="Vertical alignment"><button type="button" data-vertical-align="top" aria-label="Align top" title="Align top" aria-pressed="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16M8 9h8M8 13h8M8 17h8"/></svg></button><button type="button" data-vertical-align="middle" aria-label="Align center vertically" title="Align center vertically" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h3m10 0h3M8 5h8M8 9h8M8 15h8M8 19h8"/></svg></button><button type="button" data-vertical-align="bottom" aria-label="Align bottom" title="Align bottom" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M8 7h8M8 11h8M8 15h8"/></svg></button></div><span class="submenu-control"><button id="behavior-open" aria-label="Cell content"></button><select hidden id="cell-behavior" aria-label="Cell content"><option value="default">Doc default (Enlarge and wrap cell)</option><option value="smart">Enlarge and wrap cell</option><option value="wrap">Wrap</option><option value="truncate">Truncate</option><option value="overflow">Overflow</option></select></span><button id="resize-row-tools">Resize row ▾</button><button id="resize-col-tools">Resize col ▾</button></div><div id="color-tools" aria-label="Text and background color" role="group" hidden></div><div id="type-tools" role="group" aria-label="Cell types" hidden>
+<label class="submenu-control" for="value-mode"><select id="value-mode" aria-label="Value mode"><option value="single">Single-value cell</option><option value="list">List</option><option value="dropdown">Dropdown</option><option value="switch">Segmented button</option><option value="radio">Radio buttons</option><option value="checklist">Checklist</option></select></label>
 <div id="type-mode-controls" class="submenu-choices" role="group" aria-label="Value types" hidden><button type="button" id="type-mode-switch" class="submenu-toggle paired-toggle" role="switch" aria-checked="false" data-type-mode="toggle" aria-label="Multiple value types"><span id="type-mode-label" class="switch-off-label">Single type</span><span class="switch-track" aria-hidden="true"></span><span class="switch-on-label">Multi-type</span></button></div>
 <div id="dropdown-multiple" class="submenu-choices" role="group" aria-label="Dropdown selection" hidden><button type="button" id="pick-mode-switch" class="submenu-toggle paired-toggle" role="switch" aria-checked="false" data-pick-mode="toggle" aria-label="Pick multiple values"><span id="pick-mode-label" class="switch-off-label">Single pick</span><span class="switch-track" aria-hidden="true"></span><span class="switch-on-label">Multi-pick</span></button></div>
 <label class="submenu-toggle" id="allow-add-control" for="allow-add" hidden><input type="checkbox" role="switch" id="allow-add"><span class="switch-track" aria-hidden="true"></span><span id="allow-add-label">Allow adding in dropdown</span></label><button type="button" id="dropdown-options" hidden>Set options</button>
-<span class="submenu-separator" aria-hidden="true"></span><div id="cell-type-options" role="group" aria-label="Cell type choices"><button type="button" data-cell-type="auto" aria-pressed="false"><span class="type-icon" data-icon-type="auto" aria-hidden="true"></span><span id="auto-type-label">Auto (Text)</span></button><button type="button" data-cell-type="text" aria-pressed="false"><span class="type-icon" data-icon-type="text" aria-hidden="true"></span>Text</button><button type="button" data-cell-type="number" aria-pressed="false"><span class="type-icon" data-icon-type="number" aria-hidden="true"></span>Number</button><button type="button" data-cell-type="percent" aria-pressed="false"><span class="type-icon" data-icon-type="percent" aria-hidden="true"></span>Percent</button><span class="submenu-control currency-choice" id="currency-control"><button type="button" id="currency" aria-label="Currency" aria-haspopup="listbox" aria-expanded="false" aria-controls="currency-options"><span class="type-icon" data-icon-type="currency" aria-hidden="true"></span><span id="currency-label">$ USD</span><svg class="picker-caret" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 4 3 3 3-3"/></svg></button></span>
-<span class="submenu-control date-choice" id="date-type-control"><span class="type-icon" data-icon-type="date" aria-hidden="true"></span><button id="date-open">Date ▾</button><select hidden id="date-type" aria-label="Date type"><option value="" disabled hidden>Date</option><option value="date">Date</option><option value="datetime">Date-time</option><option value="time">Time</option><option value="duration">Duration</option><option value="dates">Date range</option><option value="none" hidden>Remove date type</option></select></span><label class="submenu-control" id="date-format-control" for="date-format" hidden><select id="date-format" aria-label="Date format"><option value="auto">Auto</option></select></label><button type="button" data-cell-type="hyperlink" aria-pressed="false"><span class="type-icon" data-icon-type="hyperlink" aria-hidden="true"></span>Hyperlink</button><button type="button" data-cell-type="image" aria-pressed="false"><span class="type-icon" data-icon-type="image" aria-hidden="true"></span>Image</button><button type="button" data-cell-type="boolean" aria-pressed="false"><span class="type-icon" data-icon-type="boolean" aria-hidden="true"></span>Boolean</button><button type="button" data-cell-type="checkbox" aria-pressed="false"><span class="type-icon" data-icon-type="checkbox" aria-hidden="true"></span>Checkbox</button><button type="button" data-cell-type="rating" aria-pressed="false"><span class="type-icon" data-icon-type="rating" aria-hidden="true"></span>Rating</button><button type="button" data-cell-type="email" aria-pressed="false"><span class="type-icon" data-icon-type="email" aria-hidden="true"></span>Email</button><button id="email-display" aria-label="Email display">▾</button><button type="button" data-cell-type="phone" aria-pressed="false"><span class="type-icon" data-icon-type="phone" aria-hidden="true"></span>Phone</button><button type="button" data-cell-type="address" aria-pressed="false"><span class="type-icon" data-icon-type="address" aria-hidden="true"></span>Address</button></div>
+<span class="submenu-separator" aria-hidden="true"></span><div id="cell-type-options" role="group" aria-label="Cell type choices"><button type="button" data-cell-type="auto" aria-pressed="false"><span class="type-icon" data-icon-type="auto" aria-hidden="true"></span><span id="auto-type-label">Auto <code>Text</code></span></button><button type="button" data-cell-type="text" aria-pressed="false"><span class="type-icon" data-icon-type="text" aria-hidden="true"></span>Text</button><button type="button" data-cell-type="number" aria-pressed="false"><span class="type-icon" data-icon-type="number" aria-hidden="true"></span>Number</button><button type="button" data-cell-type="percent" aria-pressed="false"><span class="type-icon" data-icon-type="percent" aria-hidden="true"></span>Percent</button><span class="submenu-control currency-choice" id="currency-control"><button type="button" id="currency" aria-label="Currency" aria-haspopup="listbox" aria-expanded="false" aria-controls="currency-options"><span class="type-icon" data-icon-type="currency" aria-hidden="true"></span><span id="currency-label">$ USD</span><svg class="picker-caret" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 4 3 3 3-3"/></svg></button></span>
+<span class="submenu-control date-choice" id="date-type-control"><button id="date-apply"><span class="type-icon" data-icon-type="date" aria-hidden="true"></span><span id="date-label">Date</span></button><button id="date-open" aria-label="Date types"><svg class="picker-caret" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 4 3 3 3-3"/></svg></button><select hidden id="date-type" aria-label="Date type"><option value="" disabled hidden>Date</option><option value="date">Date</option><option value="datetime">Date-time</option><option value="time">Time</option><option value="duration">Duration</option><option value="dates">Date range</option><option value="none" hidden>Remove date type</option></select></span><span class="submenu-control" id="date-format-control" hidden><button id="format-apply"></button><button id="format-open" aria-label="Date formats"><svg class="picker-caret" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 4 3 3 3-3"/></svg></button><select hidden id="date-format" aria-label="Date format"><option value="auto">Auto</option></select></span><button type="button" data-cell-type="hyperlink" aria-pressed="false"><span class="type-icon" data-icon-type="hyperlink" aria-hidden="true"></span>Hyperlink</button><button type="button" data-cell-type="image" aria-pressed="false"><span class="type-icon" data-icon-type="image" aria-hidden="true"></span>Image</button><button type="button" data-cell-type="boolean" aria-pressed="false"><span class="type-icon" data-icon-type="boolean" aria-hidden="true"></span>Boolean</button><button type="button" data-cell-type="checkbox" aria-pressed="false"><span class="type-icon" data-icon-type="checkbox" aria-hidden="true"></span>Checkbox</button><button type="button" data-cell-type="rating" aria-pressed="false"><span class="type-icon" data-icon-type="rating" aria-hidden="true"></span>Rating</button><span id="email-control" class="submenu-control"><button type="button" data-cell-type="email" aria-pressed="false"><span class="type-icon" data-icon-type="email" aria-hidden="true"></span>Email</button><button id="email-display" aria-label="Email display"><svg class="picker-caret" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 4 3 3 3-3"/></svg></button></span><button type="button" data-cell-type="phone" aria-pressed="false"><span class="type-icon" data-icon-type="phone" aria-hidden="true"></span>Phone</button><button type="button" data-cell-type="address" aria-pressed="false"><span class="type-icon" data-icon-type="address" aria-hidden="true"></span>Address</button></div>
 <label id="single-type-control" hidden><select id="cellType" hidden tabindex="-1" aria-label="Cell display"></select></label><div id="list-types-control" hidden><button type="button" id="list-types-toggle" aria-expanded="false" aria-controls="list-types-options" aria-haspopup="true">Types</button></div>
 <label class="submenu-control" id="decimals-control" for="decimals" hidden>Decimals <select id="decimals" aria-label="Decimal places"><option value="">Auto</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label><label class="submenu-check" id="thousands-separator-control" for="thousands-separator" hidden><input type="checkbox" id="thousands-separator"> Thousands separator</label>
 </div><div id="view-options" role="group" aria-label="View settings" hidden>
-<div class="view-switch"><button data-view="grid">View</button><button data-view="source">Source</button><button data-view="preview">Preview</button></div><label>Auto-size <select id="resize-mode"><option value="double">Grow (limit 2×)</option><option value="full">Grow (no cap)</option></select></label>
-<label class="submenu-control" for="zoom">Zoom <select id="zoom" aria-label="Grid zoom"><option value="fixed" selected>Fixed 100%</option></select></label>
+<div class="view-switch" role="group" aria-label="View"><button data-view="grid">View</button><button data-view="source">Source</button><button data-view="preview">Preview</button></div><label>Auto-size <select id="resize-mode"><option value="double">Grow (limit 2×)</option><option value="full">Grow (no cap)</option></select></label>
+<label class="submenu-control zoom-control" for="zoom"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="m12 12 5 5M5 8h6M8 5v6"/></svg><select id="zoom" aria-label="Grid zoom"><option value="fixed" selected>Fixed 100%</option></select></label>
 <label class="submenu-control" for="document-cell-behavior"><select id="document-cell-behavior" aria-label="Document cell content"><option value="smart">Enlarge and wrap cell</option><option value="wrap">Wrap</option><option value="truncate">Truncate</option><option value="overflow">Overflow</option></select></label>
 <label class="submenu-check" for="show-rulers"><input id="show-rulers" type="checkbox" checked> Row/Col headers</label>
 <label class="submenu-check" for="show-grid-lines"><input id="show-grid-lines" type="checkbox" checked> Show grid lines</label>
@@ -1098,9 +1138,9 @@ modules["type-icons"]=await (async()=>{
 // One vector family for every value type: the same view box, stroke and size.
 const paths={
   auto:'<path d="m3 21 12-12 2 2L5 23zM6 3v6M3 6h6M18 1v6m-3-3h6m-2 10v6m-3-3h6"/>',
-  text:'<path d="M4 6V4h16v2M12 4v16M8 20h8"/>',
+  text:'<path d="M6 7V5.5h12V7M12 6v12M9 18h6"/>',
   number:'<path d="m2 8 2-2v12M1 18h6M9 8c0-3 5-3 5 0 0 3-5 5-5 8v2h5M17 7c1-2 5-1 5 2 0 2-2 3-4 3 2 0 4 1 4 3 0 3-4 4-5 2"/>',
-  percent:'<path d="m5 20 14-16"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/>',
+  percent:'<path d="m6 18 12-12"/><circle cx="7" cy="7" r="2.3"/><circle cx="17" cy="17" r="2.3"/>',
   currency:'<circle cx="12" cy="12" r="10"/><path d="M15 7H10a2.5 2.5 0 0 0 0 5h4a2.5 2.5 0 0 1 0 5H8M12 5v14"/>',
   date:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M7 14h2m4 0h2m-8 4h2"/>',
   datetime:'<path d="M10 21H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3M7 3v4M17 3v4M3 10h11"/><circle cx="17" cy="17" r="5"/><path d="M17 14v3l2 1"/>',
@@ -2034,7 +2074,7 @@ function gridCellOccupied(value,style={}){
 function inlineChoiceContent(value,style,formatValue){
   const mode=style.valueMode,choices=dropdownChoices(value,style),selected=new Set(readCellItems(value,style).map(optionKey));
   const eligibility=choiceModeEligibility(mode,value,style);
-  if(!eligibility.enabled)return '<span class="choice-control-fallback">'+formatValue(value,style)+' <button type="button" class="choice-control-disabled" disabled title="'+htmlEscape(eligibility.reason)+'">'+(mode==='switch'?'Switch button':'Checklist')+' (too long)</button></span>';
+  if(!eligibility.enabled)return '<span class="choice-control-fallback">'+formatValue(value,style)+' <button type="button" class="choice-control-disabled" disabled title="'+htmlEscape(eligibility.reason)+'">'+(mode==='switch'?'Segmented button':'Checklist')+' (too long)</button></span>';
   if(!choices.length)return '<button type="button" class="choice-configure" data-choice-configure tabindex="-1">Set options</button>';
   return '<span class="cell-choice-control cell-choice-'+mode+'" role="'+(mode==='radio'?'radiogroup':'group')+'" aria-label="Cell choices">'+choices.map((item,index)=>{
     const checked=selected.has(optionKey(item)),label=cellPlainText(writeCellItems([item]),{...style,valueMode:'list',multiType:true});
@@ -2081,7 +2121,7 @@ function gridMarkup(sheet,{formatValue,styleText,escape,appendRow=false,appendCo
     const fixedColumns=Array.from({length:box[3]-box[1]+1},(_,i)=>sheet.columnWidths?.[box[1]+i]);
     const explicitlySized=fixedRows.some(Boolean)||fixedColumns.some(Boolean);
     const fixedHeight=fixedRows.every(Boolean)?fixedRows.reduce((sum,size)=>sum+size,0):null;
-    const behavior=explicitlySized?'wrap':normalized.behavior==='default'?documentBehavior:normalized.behavior;
+    const behavior=normalized.behavior==='default'?(explicitlySized&&documentBehavior==='smart'?'wrap':documentBehavior):normalized.behavior;
     const align=['left','center','right'].includes(style.align)?style.align:'left';
     // Tags own their fill; a caller's legacy background style cannot also
     // flood the surrounding cell or the gaps in a compact column.
@@ -2252,6 +2292,7 @@ function refreshGridPresentation(root){
   positionDropdownLaunchers(grid);
   paintValueTags(grid,compactLayouts);
   updateClippedTitles(grid);
+  paintBorders(grid,compactLayouts);
   root.scrollLeft=scroll[0];root.scrollTop=scroll[1];
 }
 
@@ -2265,7 +2306,10 @@ function updateClippedTitles(grid){
     const clip=value?.style.clipPath.match(/^inset\(([^)]+)\)/)?.[1].split(/\s+/).map(parseFloat)||[];
     const hidden=!!value&&(!!cell.dataset.dropdownSummary||clip.some(n=>n>.5)||
       value.scrollHeight>value.clientHeight+1||value.scrollWidth>value.clientWidth+1);
-    if(full&&hidden&&!onlyControls&&!cell.closest('tr')?.hidden)cell.title=full;
+    if(cell.dataset.pickError==='true'){
+      const count=cell.querySelector('[data-selected-count]')?.dataset.selectedCount||cell.querySelectorAll('[aria-checked=true],[aria-pressed=true]').length;
+      cell.title='This list allows one selection, but '+count+' options are selected. Choose one or enable multi-pick.';
+    }else if(!cell.dataset.choiceMode&&full&&hidden&&!onlyControls&&!cell.closest('tr')?.hidden)cell.title=full;
     else cell.removeAttribute('title');
   }
 }
@@ -2363,29 +2407,10 @@ function positionDropdownLaunchers(grid){
     if(cell.closest('tr')?.hidden)continue;
     const button=cell.querySelector(':scope>.cell-dropdown-launcher'),value=cell.querySelector(':scope>.cell-value');
     if(!button||!value)continue;
-    const own=cell.getBoundingClientRect(),box=value.getBoundingClientRect(),style=getComputedStyle(cell);
-    const scale=own.width/cell.offsetWidth||1,small=cell.dataset.dropdownTight==='true'||cell.clientWidth<48;
+    const small=cell.dataset.dropdownTight==='true'||cell.clientWidth<48;
     const width=small?Math.min(12,Math.max(0,cell.clientWidth-2)):16;
-    const inset=small?1:Math.max(4,(parseFloat(style.paddingRight)||0)-6);
-    const line=parseFloat(getComputedStyle(value).lineHeight)||20,height=Math.min(28,cell.clientHeight);
-    // A wrapping value wrapper can fill the cell even when its first row is
-    // short. Follow that row's actual content, not the wrapper's far edge.
-    const rects=[],walker=document.createTreeWalker(value,NodeFilter.SHOW_TEXT);
-    let node;
-    while((node=walker.nextNode())){
-      if(!node.textContent.trim()||node.parentElement.closest('[hidden]'))continue;
-      const range=document.createRange();range.selectNodeContents(node);
-      for(const rect of range.getClientRects())if(rect.width&&rect.height)rects.push(rect);
-    }
-    for(const element of value.querySelectorAll('img,.check')){
-      if(element.closest('[hidden]'))continue;
-      const rect=element.getBoundingClientRect();if(rect.width&&rect.height)rects.push(rect);
-    }
-    const firstTop=rects.length?Math.min(...rects.map(rect=>rect.top)):box.top;
-    const firstRow=rects.filter(rect=>rect.top<firstTop+line*scale*.75);
-    const contentRight=firstRow.length?Math.max(...firstRow.map(rect=>rect.right)):box.left;
-    const left=Math.max(0,Math.min((contentRight-own.left)/scale+10,cell.clientWidth-inset-width));
-    const top=Math.max(0,Math.min((box.top-own.top)/scale+Math.min(line,box.height/scale)/2-height/2,cell.clientHeight-height));
+    const left=Math.max(0,cell.clientWidth-width-(small?1:6));
+    const top=Math.max(0,Math.min(4,(cell.clientHeight-28)/2));
     updates.push({button,left,top,width});
   }
   for(const {button,left,top,width} of updates){
@@ -2421,9 +2446,11 @@ function paintValueTags(grid,compactLayouts){
     }
     if(cell.dataset.dropdownTight==='true')boundsRight=Math.min(boundsRight,cell.querySelector('.cell-dropdown-launcher').getBoundingClientRect().left-scale);
     const left=Math.max(boundsLeft+scale,box.left-6*scale),right=Math.min(boundsRight-scale,box.right+6*scale);
-    const inset=Math.max(2,(box.top-own.top)/scale-6);
-    const top=own.top+inset*scale;
-    const bottom=inset<8&&Math.abs(box.height-own.height)<19*scale?own.bottom-inset*scale:Math.min(own.bottom-3*scale,box.bottom+4*scale);
+    // In a standard row the paint is inset equally on all sides.
+    // Taller rows keep the tag attached to its own line of text.
+    const short=own.height/scale<=37&&box.height/scale<=22;
+    const top=short?own.top+6*scale:Math.max(own.top+2*scale,box.top-3*scale);
+    const bottom=short?own.bottom-6*scale:Math.min(own.bottom-2*scale,box.bottom+2*scale);
     if(right<=left||bottom<=top)continue;
     paints.push({cell,left:(left-own.left)/scale,top:(top-own.top)/scale,width:(right-left)/scale,height:(bottom-top)/scale,color:getComputedStyle(tag).backgroundColor});
   }
@@ -2530,6 +2557,39 @@ function clipFixedValues(grid,compactLayouts){
     updates.push({value,left:((desired-rendered.left)/scale).toFixed(2)+'px',clip:`inset(${top.toFixed(2)}px ${right.toFixed(2)}px ${bottom.toFixed(2)}px ${left.toFixed(2)}px)`});
   }
   for(const {value,left,clip} of updates){value.style.left=left;value.style.clipPath=clip;}
+}
+
+// Keep line widths independent of table layout and center each stroke on
+// the shared grid line. Render above both cells even when one clips text.
+function paintBorders(grid,layouts){
+  grid.querySelector(':scope > .border-layer')?.remove();
+  const cells=grid.querySelectorAll('[data-cell][style*="--edge-"]');
+  if(!cells.length)return;
+  const layer=document.createElement('div'),rect=grid.getBoundingClientRect();
+  layer.className='border-layer';layer.setAttribute('aria-hidden','true');
+  const scale=rect.width/grid.offsetWidth||1,offset=grid.dataset.showGridLines==='false'?0:.5;
+  const portions=new Map();
+  for(const layout of layouts.values())for(const item of layout.parts)
+    portions.set(item.part,[layout.box.left+item.start*layout.scale,layout.box.left+item.end*layout.scale]);
+  for(const cell of cells){
+    if(cell.closest('tr')?.hidden)continue;
+    const box=cell.getBoundingClientRect(),[left,right]=portions.get(cell)||[box.left,box.right];
+    const x=(left-rect.left)/scale-offset,y=(box.top-rect.top)/scale-offset;
+    const w=(right-left)/scale,h=box.height/scale;
+    for(const side of ['top','right','bottom','left']){
+      const stroke=cell.style.getPropertyValue('--edge-'+side);
+      if(!stroke)continue;
+      const line=document.createElement('span'),size=parseInt(stroke,10),vertical=side==='left'||side==='right';
+      line.dataset.edge=side;
+      Object.assign(line.style,{position:'absolute',
+        left:Math.round(x+(side==='right'?w:0)-size/2)+'px',
+        top:Math.round(y+(side==='bottom'?h:0)-size/2)+'px',
+        [vertical?'height':'width']:(vertical?h:w)+size+'px',
+        [vertical?'borderLeft':'borderTop']:stroke});
+      layer.append(line);
+    }
+  }
+  grid.append(layer);
 }
 
 return {gridCellOccupied,gridCellContent,gridLayout,gridMarkup,sizeGridColumns,refreshGridPresentation};})();
@@ -2651,9 +2711,17 @@ function createGridResizer({canvas,getSelection,onCommit,onAuto,canResize=()=>tr
     if(distance>5)return null;
     return canvas.querySelector('[data-resize-handle="'+axis+'"][data-resize-index="'+(Number(header.dataset[axis])-1)+'"]');
   }
+  let hovered=null;
+  function showBoundary(handle){
+    if(hovered===handle)return;
+    hovered?.removeAttribute('data-hot');
+    hovered=handle;
+    hovered?.setAttribute('data-hot','');
+  }
   function hover(event){
     if(drag||event.pointerType!=='mouse')return;
     const handle=boundary(event);
+    showBoundary(handle);
     canvas.style.cursor=handle?handle.dataset.resizeHandle+'-resize':'';
     canvas.toggleAttribute('data-over-resizer',!!handle);
   }
@@ -2701,6 +2769,8 @@ function createGridResizer({canvas,getSelection,onCommit,onAuto,canResize=()=>tr
     refresh();
     canvas.querySelector('[data-resize-handle="'+selected.axis+'"][data-resize-edge="'+edge+'"][data-resize-index="'+owner+'"]')?.focus({preventScroll:true});
   }
+  const leave=()=>showBoundary(null);
+  canvas.addEventListener('pointerleave',leave);
   canvas.addEventListener('pointermove',hover,true);
   canvas.addEventListener('pointerdown',down,true);
   document.addEventListener('pointermove',move,true);
@@ -2709,6 +2779,7 @@ function createGridResizer({canvas,getSelection,onCommit,onAuto,canResize=()=>tr
   document.addEventListener('keydown',keydown,true);
   return {refresh,destroy(){
     if(drag)finish(null,true);clearLine();
+    canvas.removeEventListener('pointerleave',leave);
     canvas.removeEventListener('pointermove',hover,true);
     canvas.removeEventListener('pointerdown',down,true);document.removeEventListener('pointermove',move,true);
     document.removeEventListener('pointerup',up,true);document.removeEventListener('pointercancel',cancel,true);document.removeEventListener('keydown',keydown,true);
@@ -2723,7 +2794,7 @@ const {currencyGroups,currencyOption}=modules["value-catalog"];
 // The compact trigger stays in the scrolling toolbar; the searchable list is
 // outside that clipping surface. Touch users can browse before opening a keyboard;
 // mouse and keyboard users start in the searchable field.
-function createCurrencyPicker({button,panel,search,list,onChoose,onRemove}){
+function createCurrencyPicker({button,panel,search,list,onChoose,onRemove,onReturn}){
   let state={currency:'USD',active:false,removable:false},options=[],activeIndex=-1;
   const normalize=text=>String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   function position(){
@@ -2749,7 +2820,7 @@ function createCurrencyPicker({button,panel,search,list,onChoose,onRemove}){
   function close(focus=false){
     panel.hidden=true;button.setAttribute('aria-expanded','false');search.setAttribute('aria-expanded','false');
     search.removeAttribute('aria-activedescendant');
-    if(focus)button.focus({preventScroll:true});
+    if(focus)onReturn();
   }
   function choose(element){
     const value=element?.dataset.currency;
@@ -2946,7 +3017,7 @@ function createPanelDismissalRouter() {
     if (!panel) return;
     stop(event, true);
     onConsume();
-    panel.dismiss({keyboard: true});
+    panel.dismiss({keyboard: true,cancel:event.shiftKey});
   }, true);
   // Also cover native close requests (for example a platform back gesture).
   document.addEventListener('cancel', event => {
@@ -3767,8 +3838,7 @@ function createCellEditor({canvas, onFinish, onConfigureOptions}) {
 
   function finish(commit = true, {focusGrid = true, move = null, explicit = false,convertToList=false} = {}) {
     if (!session||session.configuring) return;
-    // All editors are drafts. Grid navigation, outside clicks and loss of
-    // window focus discard them; only an explicit submission can save.
+    // Ordinary edits require explicit submission. Dropdown dismissal submits the current picks.
     if(commit&&!explicit)commit=false;
     if(commit&&(session.rich||session.list)){
       const container=session.rich?rich:list;
@@ -3979,7 +4049,10 @@ function createCellEditor({canvas, onFinish, onConfigureOptions}) {
       outsidePointer = false;
     },
     finish,
-    dismiss({focusGrid=false}={}) { finish(false,{focusGrid}); },
+    dismiss({focusGrid=false,cancel=false}={}) {
+      const save=!cancel&&session?.style.valueMode==='dropdown';
+      finish(save,{focusGrid,explicit:save});
+    },
     contains(target) { return panel.contains(target); },
     visible() { return !!session&&!session.configuring&&!panel.hidden; },
     element() { return panel; },
@@ -4162,7 +4235,7 @@ function mountSharing({getText,openText,dirtySource,onStatus,onAccess,toast,offl
     canCell:(sheet,address)=>localAccess?canCell(localAccess,sheet,address):!id || (!blocked&&canCell(doc.access,sheet,address)),
     editError:(before,after)=>localAccess?editError(before,after,localAccess):!id?null:blocked?'Access required':editError(before,after,doc.access),
     canStructure:()=>localAccess?['owner','table'].includes(localAccess.role):!id || ['owner','table'].includes(doc?.access.role),
-    refreshUI(){if(!id&&!localAccess){document.querySelector('#title').readOnly=false;return;}const full=['owner','table'].includes((localAccess||doc?.access)?.role);document.querySelector('#title').readOnly=!full;document.querySelectorAll('[data-format],#resize-mode,#borders,#email-display,#date-open,#text-format,#colors,#type-menu,#cellType,[data-cell-type],#value-mode,[data-type-mode],[data-pick-mode],#dropdown-options,#currency,#date-type,#decimals,#date-format,#thousands-separator,#list-types-toggle,[data-list-type],#allow-add,[data-align],[data-vertical-align],#cell-behavior,#document-cell-behavior,#show-rulers,#show-grid-lines,#color-tools button,#color-tools input,#color-tools select,[data-resize-axis],#clearFormat,#addRow,#addColumn,#addSheet,#import').forEach(el=>el.disabled=!full||el.id==='cell-behavior'&&el.dataset.fixedSize==='true');if(document.querySelector('#apply'))document.querySelector('#apply').disabled=!full;if(!offline)status();}
+    refreshUI(){if(!id&&!localAccess){document.querySelector('#title').readOnly=false;return;}const full=['owner','table'].includes((localAccess||doc?.access)?.role);document.querySelector('#title').readOnly=!full;document.querySelectorAll('[data-format],#resize-mode,#borders,#email-display,#date-open,#date-apply,#format-apply,#format-open,#behavior-open,#text-format,#colors,#type-menu,#cellType,[data-cell-type],#value-mode,[data-type-mode],[data-pick-mode],#dropdown-options,#currency,#date-type,#decimals,#date-format,#thousands-separator,#list-types-toggle,[data-list-type],#allow-add,[data-align],[data-vertical-align],#cell-behavior,#document-cell-behavior,#show-rulers,#show-grid-lines,#color-tools button,#color-tools input,#color-tools select,[data-resize-axis],#clearFormat,#addRow,#addColumn,#addSheet,#import').forEach(el=>el.disabled=!full);if(document.querySelector('#apply'))document.querySelector('#apply').disabled=!full;if(!offline)status();}
   };
 }
 
@@ -4786,7 +4859,7 @@ function compoundWorkbook(blocks,size){
 
 return {csv,xlsx,xls};})();
 modules["portable"]=await (async()=>{
-const version='0.5.1';
+const version='0.5.2';
 // Published 1.x labels predate the reset to 0.x. File format stays at 1.
 function compareEditorVersions(a,b){
   const era=v=>/^1\./.test(v)&&v.localeCompare('1.4.2',undefined,{numeric:true})<=0?0:1;
@@ -5174,7 +5247,7 @@ const {dateFormatsFor}=modules["value-catalog"];
 const {createCurrencyPicker}=modules["currency-picker"];
 const {createPanelDismissalRouter}=modules["panel-dismissal"];
 const {settingsForBackground}=modules["colors"];
-const {writeRichValue,typeOptions,currencyOptions,dateFormatOptions,normalizeCellStyle,resolveAutoCell,formatCellValue,cellPlainText,isCellList,readCellItems,readCellChoices,writeCellItems,dropdownChoices,isChoiceMode,choiceModeEligibility,seedChoiceValue,toggleChoiceValue}=modules["cell-values"];
+const {formattedTemporal,calendarParts,durationSeconds,writeRichValue,typeOptions,currencyOptions,dateFormatOptions,normalizeCellStyle,resolveAutoCell,formatCellValue,cellPlainText,isCellList,readCellItems,readCellChoices,writeCellItems,dropdownChoices,isChoiceMode,choiceModeEligibility,seedChoiceValue,toggleChoiceValue}=modules["cell-values"];
 const {csv,xls,xlsx}=modules["exports"];
 const {readImport,CsvSeparatorChoice}=modules["imports"];
 const {version,compareEditorVersions,packageHTML,askPassword,seal,unseal,download}=modules["portable"];
@@ -5261,7 +5334,7 @@ function formatted(value,style){return formatCellValue(value,style,esc);}
 function styling(raw){const s=normalizeCellStyle(raw);let e=[];
   for(const edge of ['Top','Bottom','Left','Right']){
     const border=s['border'+edge];
-    if(typeof border==='string'&&/^(1px (solid|dashed)|3px (solid|double)) #[a-f0-9]{6}$/i.test(border))e.push('border-'+edge.toLowerCase()+':'+border);
+    if(typeof border==='string'&&/^(1px (solid|dashed)|3px (solid|double)) #[a-f0-9]{6}$/i.test(border))e.push('--edge-'+edge.toLowerCase()+':'+border);
   }
   if(s.bold||s.fontWeight)e.push('font-weight:'+(s.bold?600:400));if(s.italic)e.push('font-style:italic');if(s.underline)e.push('text-decoration:underline');if(/^#[0-9a-f]{6}$/i.test(s.color||''))e.push('color:'+s.color);if(!s.tag&&/^#[0-9a-f]{6}$/i.test(s.background||''))e.push('background-color:'+s.background);if(['left','center','right'].includes(s.align))e.push('text-align:'+s.align);e.push('vertical-align:'+s.verticalAlign);return e.join(';')}
 function updateDocumentControls(){
@@ -5316,7 +5389,8 @@ function render(){
 for(const icon of document.querySelectorAll('[data-icon-type]'))icon.innerHTML=typeIcon(icon.dataset.iconType);
 $('#cellType').replaceChildren(...typeOptions.map(({value,label})=>new Option(label,value)));
 const dateTypes=['date','datetime','time','duration','dates'];
-const currencyPicker=createCurrencyPicker({button:$('#currency'),panel:$('#currency-picker'),search:$('#currency-search'),list:$('#currency-options'),
+const returnToGrid=()=>{if(view==='grid'&&!editing&&!document.querySelector('dialog[open]'))focusWithoutScroll(canvas,canvas);};
+const currencyPicker=createCurrencyPicker({onReturn:returnToGrid,button:$('#currency'),panel:$('#currency-picker'),search:$('#currency-search'),list:$('#currency-options'),
   onChoose:currency=>formatEach(raw=>{
     const style=normalizeCellStyle(raw);
     return style.valueMode!=='single'&&style.multiType?
@@ -5335,7 +5409,7 @@ function updateResizeControls(box){
     const button=$('#resize-'+name+'-tools');
     button.hidden=allSelected(box)||!!axis&&axis!==name;
     const i=name==='row'?0:1;
-    button.textContent='Resize '+name+(box[i]===box[i+2]?'':'s')+' ▾';
+    button.innerHTML='Resize '+name+(box[i]===box[i+2]?'':'s')+caretIcon();
     button.disabled=!(sharing?.canStructure()??true);
   }
 }
@@ -5343,12 +5417,12 @@ function updateTypeControls(style){
   const s=normalizeCellStyle(style),resolved=resolveAutoCell(table().cells[selectedAddress()]||'',{...s,type:'auto',valueMode:'single'}).style,multiple=s.valueMode!=='single',dropdown=s.valueMode==='dropdown',choices=isChoiceMode(s.valueMode),mixed=multiple&&s.multiType;
   $('#cellType').value=s.type;
   $('#single-type-control').hidden=true;
-  const autoLabel='Auto ('+(typeOptions.find(option=>option.value===resolved.type)?.label||'Text')+')';
-  $('#auto-type-label').textContent=autoLabel;
-  $('#cellType option[value="auto"]').textContent=autoLabel;
+  const inferred=typeOptions.find(option=>option.value===resolved.type)?.label||'Text';
+  $('#auto-type-label').innerHTML='Auto <code>'+esc(inferred)+'</code>';
+  $('#cellType option[value="auto"]').textContent='Auto '+inferred;
   $('#type-glyph').innerHTML='Type '+typeIcon(mixed?'list':s.type);
   $('#value-mode').value=s.valueMode;
-  for(const [mode,label] of [['switch','Switch button'],['checklist','Checklist']]){
+  for(const [mode,label] of [['switch','Segmented button'],['checklist','Checklist']]){
     const option=$('#value-mode option[value="'+mode+'"]'),eligibility=choiceModeEligibility(mode,table().cells[selectedAddress()]||'',s);
     option.disabled=!eligibility.enabled;
     option.textContent=label+(eligibility.enabled?'':' (too long)');
@@ -5370,7 +5444,7 @@ function updateTypeControls(style){
   $('#decimals').value=s.decimals===null?'':String(s.decimals);
   const dateType=activeTypes.find(type=>dateTypes.includes(type));
   $('#date-type').value=dateType||'';
-  $('#date-open').textContent=(dateType?$('#date-type').selectedOptions[0].textContent:'Date')+' ▾';
+  $('#date-label').textContent=dateType?$('#date-type').selectedOptions[0].textContent:'Date';
   $('#date-type-control').dataset.active=String(!!dateType);
   $('#date-type-control .type-icon').innerHTML=typeIcon(dateType||'date');
   $('#date-type option[value="none"]').hidden=!mixed||!dateType;
@@ -5378,6 +5452,7 @@ function updateTypeControls(style){
   $('#date-format').replaceChildren(...formats.map(({value,label})=>new Option(label,value)));
   $('#date-format').value=formats.some(option=>option.value===s.dateFormat)?s.dateFormat:'auto';
   $('#date-format-control').hidden=!dateType;
+  $('#format-apply').textContent=$('#date-format').selectedOptions[0]?.textContent||'Default';
   const numeric=activeTypes.filter(type=>['number','currency','percent'].includes(type));
   const grouping=numeric.map(type=>s.thousandsSeparator??type!=='percent');
   $('#thousands-separator-control').hidden=!numeric.length;
@@ -5440,15 +5515,11 @@ function updateSelection(){
   for(const button of document.querySelectorAll('button[data-vertical-align]')){
     button.setAttribute('aria-pressed',String(button.dataset.verticalAlign===s.verticalAlign));
   }
-  const [selectedRow,selectedCol]=pos(address);
-  const sizeBox=mergedRangeFor(t,address)||[selectedRow,selectedCol,selectedRow,selectedCol];
-  const fixedSize=Object.keys(t.rowHeights||{}).some(row=>Number(row)>=sizeBox[0]&&Number(row)<=sizeBox[2])||Object.keys(t.columnWidths||{}).some(column=>Number(column)>=sizeBox[1]&&Number(column)<=sizeBox[3]);
-  $('#cell-behavior').value=fixedSize?'wrap':s.behavior;
-  $('#cell-behavior').dataset.fixedSize=String(fixedSize);
-  $('#cell-behavior').disabled=fixedSize||!(sharing?.canStructure()??true);
-  $('#cell-behavior').title=fixedSize?'Reset row and column size to choose another content setting.':'';
+  $('#cell-behavior').value=s.behavior;
+  $('#behavior-open').disabled=!(sharing?.canStructure()??true);
   const behaviorLabels={smart:'Enlarge and wrap cell',wrap:'Wrap',truncate:'Truncate',overflow:'Overflow'};
   $('#cell-behavior').querySelector('[value="default"]').textContent='Doc default ('+behaviorLabels[state.settings?.cellBehavior||'smart']+')';
+  $('#behavior-open').innerHTML=behaviorIcon(s.behavior)+esc($('#cell-behavior').selectedOptions[0].textContent)+caretIcon();
   const axis=wholeAxis(),del=$('#delete-axis');
   $('#move-tools').hidden=!axis||!(sharing?.canStructure()??true);
   $('#move-separator').hidden=$('#move-tools').hidden;
@@ -5528,6 +5599,8 @@ const cellEditor = createCellEditor({
             cell.dataset.fullText=cellPlainText(value,style);
           }else{
             cell.innerHTML = gridCellContent(value,style,formatted);
+            const normalized=normalizeCellStyle(style);
+            cell.dataset.pickError=String(['radio','switch','dropdown'].includes(normalized.valueMode)&&!normalized.dropdownMultiple&&readCellItems(value,normalized).length>1);
             cell.dataset.occupied=String(gridCellOccupied(value,style));
             cell.dataset.fullText=cellPlainText(value,style);
             sizeGridColumns(canvas);
@@ -5544,7 +5617,7 @@ const cellEditor = createCellEditor({
 });
 floatingPanels.register({
   visible:()=>cellEditor.visible(),contains:target=>cellEditor.contains(target),
-  dismiss:({keyboard})=>cellEditor.dismiss({focusGrid:keyboard})
+  dismiss:({keyboard,cancel})=>cellEditor.dismiss({focusGrid:keyboard,cancel})
 });
 floatingPanels.register({
   passGrid:true,visible:()=>!$('#currency-picker').hidden,
@@ -5589,11 +5662,15 @@ function clearPointerGestures(){
   pointers.clear();gesture=null;editorActivationGuard=null;clearAxisPreview();
 }
 floatingPanels.onConsume(clearPointerGestures);
+// When every segment starts pressed after conversion, let the first
+// click choose that segment. Subsequent clicks respect the multi-pick switch.
+const pendingSegments=new WeakMap();
 function pickInlineChoice(address,index){
   if(sharing&&!sharing.canCell(active,address)){toast('You cannot edit this cell.');return;}
   const sheet=table(),style=normalizeCellStyle(styleFor(sheet,address)),value=sheet.cells[address]||'';
   if(!['switch','radio','checklist'].includes(style.valueMode))return;
-  const next=toggleChoiceValue(value,style,index);
+  const initial=style.valueMode==='switch'&&pendingSegments.get(sheet)?.delete(address);
+  const next=toggleChoiceValue(value,initial?{...style,dropdownMultiple:false}:style,index);
   if(next!==value)mutate(()=>{if(next)sheet.cells[address]=next;else delete sheet.cells[address];});
   focusWithoutScroll(canvas,canvas);
 }
@@ -6434,7 +6511,7 @@ toolbar.onscroll=()=>{
 
 $('#text-format').onclick=()=>toggleToolbarPanel('text-tools');
 document.querySelectorAll('[data-vertical-align]').forEach(button=>button.onclick=()=>format({verticalAlign:button.dataset.verticalAlign},{focusGrid:false}));
-$('#cell-behavior').onchange=event=>format({behavior:event.target.value},{focusGrid:false});
+$('#cell-behavior').onchange=event=>format({behavior:event.target.value});
 function changeDocumentSetting(name,value){
   if(!(sharing?.canStructure()??true)){updateDocumentControls();return;}
   if(view==='source'&&$('.source')?.value!==serialize(state)){
@@ -6455,7 +6532,7 @@ $('#value-mode').onchange=event=>{
 };
 function changeMode(valueMode,firstOnly){
 
-  const sheet=table(),updates=new Map();
+  const sheet=table(),updates=new Map(),initial=new Set();
   if(isChoiceMode(valueMode)){
     const [r1,c1,r2,c2]=selectionBounds();
     for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++){
@@ -6467,6 +6544,7 @@ function changeMode(valueMode,firstOnly){
     const style=normalizeCellStyle(raw);
     if(isChoiceMode(valueMode)){
       const source=sheet.cells[address]||'',seeded=seedChoiceValue(source,style);
+      if(valueMode==='switch'&&style.valueMode==='dropdown'&&readCellItems(source,style).length>1&&readCellItems(source,style).length===dropdownChoices(source,style).length)initial.add(address);
       if(firstOnly&&readCellItems(source,style).length>1)updates.set(address,firstChoice(source,style));
       else if(seeded!==source)updates.set(address,seeded);
     }
@@ -6474,7 +6552,7 @@ function changeMode(valueMode,firstOnly){
       ...(isChoiceMode(valueMode)?{dropdownMultiple:valueMode==='checklist'||valueMode!=='radio'&&(style.dropdownMultiple||readCellItems(sheet.cells[address],style).length>1)}:{}),
       ...(valueMode==='list'&&style.valueMode!=='list'?{tag:Object.hasOwn(raw,'tag')?raw.tag:true}:{}),
       allowAdd:['switch','radio','checklist'].includes(valueMode)?false:valueMode==='dropdown'&&style.valueMode!=='dropdown'||valueMode==='list'&&style.valueMode!=='list'?true:style.allowAdd};
-  },()=>{for(const [address,value] of updates){if(value)sheet.cells[address]=value;else delete sheet.cells[address];}});
+  },()=>{pendingSegments.set(sheet,initial);for(const [address,value] of updates){if(value)sheet.cells[address]=value;else delete sheet.cells[address];}});
 };
 $('#type-mode-switch').onclick=()=>{
   const multiType=!normalizeCellStyle(styleFor(table(),selectedAddress())).multiType;
@@ -6509,7 +6587,7 @@ $('#date-type').onchange=event=>{
   });
 };
 $('#decimals').onchange=event=>format({decimals:event.target.value===''?null:Number(event.target.value)},{focusGrid:false});
-$('#date-format').onchange=event=>format({dateFormat:event.target.value},{focusGrid:false});
+$('#date-format').onchange=event=>format({dateFormat:event.target.value});
 $('#thousands-separator').onchange=event=>format({thousandsSeparator:event.target.checked},{focusGrid:false});
 $('#allow-add').onchange=event=>format({allowAdd:event.target.checked},{focusGrid:false});
 for(const button of document.querySelectorAll('[data-cell-type]'))button.onclick=()=>chooseCellType(button.dataset.cellType);
@@ -6812,7 +6890,10 @@ $('#delete-axis').onclick=()=>{
     const next=deleteSpan(table(),axis,axis==='row'?r1:c1,axis==='row'?r2:c2);
     mutate(()=>{
       state.tables[active]=next;
-      selectionAxis=null;anchor=end=[Math.min(r1,next.rows),Math.min(c1,next.cols)];
+      if(axis==='row'){
+        const first=Math.min(r1,next.rows);
+        selectionAxis='row';anchor=[first,1];end=[Math.min(r2,next.rows),next.cols];
+      }else{selectionAxis=null;anchor=end=[Math.min(r1,next.rows),Math.min(c1,next.cols)];}
     });
   }catch(err){toast(err.message);}
 };
@@ -6849,33 +6930,76 @@ function toolMenu(button,markup){
   flyout.innerHTML=markup;flyout.hidden=false;
   const box=button.getBoundingClientRect();
   flyout.style.left=Math.max(4,Math.min(box.left,innerWidth-flyout.offsetWidth-6))+'px';
-  flyout.style.top=box.bottom+4+'px';
+  const below=innerHeight-box.bottom-10,above=box.top-10;
+  flyout.style.maxHeight=Math.max(100,below<180?Math.max(above,below):below)+'px';
+  flyout.style.top=(below<180&&above>below?box.top-flyout.offsetHeight-4:box.bottom+4)+'px';
+  flyout.scrollTop=0;
   return true;
 }
 document.addEventListener('pointerdown',event=>{
   if(trigger&&!trigger.contains(event.target)&&!flyout.contains(event.target))hideMenu();
 },true);
-document.addEventListener('keydown',event=>{if(trigger&&event.key==='Escape'){trigger.focus();hideMenu();}});
+document.addEventListener('keydown',event=>{if(trigger&&event.key==='Escape'){event.preventDefault();hideMenu();returnToGrid();}});
 window.addEventListener('resize',hideMenu);
-function selectMenu(button,options,current,apply){
-  if(!toolMenu(button,options.map(([value,label])=>'<button data-option="'+esc(value)+'" aria-pressed="'+(value===current)+'">'+esc(label)+'</button>').join('')))return;
-  flyout.querySelectorAll('button').forEach((option,i)=>option.onclick=()=>{hideMenu();apply(options[i][0]);});
+for(const control of document.querySelectorAll('#controls select')){
+  control.addEventListener('change',()=>queueMicrotask(returnToGrid));
+  control.addEventListener('keydown',event=>{if(event.key==='Escape')returnToGrid();});
 }
+function caretIcon(){return '<svg class="picker-caret" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 4 3 3 3-3"/></svg>';}
+function menuIcon(path){
+  return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+}
+function behaviorIcon(mode){
+  return menuIcon(({truncate:'M3 3v14M17 3v14M6 8h8M6 12h8',wrap:'M2 5h16M2 10h12a3 3 0 0 1 0 6H8m3-3-3 3 3 3',overflow:'M4 3v14M14 3v4m0 6v4M7 10h12m-3-3 3 3-3 3',smart:'M3 7V3h4m6 0h4v4M3 13v4h4m6 0h4v-4M6 8h8M6 12h6'})[mode]||'M4 2h8l4 4v12H4zM7 9h6M7 13h5');
+}
+function selectMenu(button,options,current,apply,render=(_,label)=>esc(label)){
+  if(!toolMenu(button,options.map(([value,label])=>'<button data-option="'+esc(value)+'" aria-pressed="'+(value===current)+'">'+render(value,label)+'</button>').join('')))return;
+  flyout.querySelectorAll('button').forEach((option,i)=>option.onclick=()=>{hideMenu();apply(options[i][0]);returnToGrid();});
+}
+function chooseNative(id,value){
+  const control=$(id);
+  control.value=value;
+  control.dispatchEvent(new Event('change'));
+  returnToGrid();
+}
+$('#behavior-open').onclick=()=>{
+  const select=$('#cell-behavior');
+  selectMenu($('#behavior-open'),Array.from(select.options,o=>[o.value,o.text]),select.value,
+    value=>chooseNative('#cell-behavior',value),(value,label)=>behaviorIcon(value)+esc(label));
+};
+$('#date-apply').onclick=()=>chooseNative('#date-type',$('#date-type').value||'date');
+$('#format-apply').onclick=()=>chooseNative('#date-format',$('#date-format').value);
+$('#format-open').onclick=()=>{
+  const type=$('#date-type').value,select=$('#date-format'),address=selectedAddress();
+  const raw=readCellItems(table().cells[address],styleFor(table(),address))[0]?.value||'';
+  const dateExample=calendarParts(raw)?raw:type==='datetime'?'2026-12-16T14:35:12':'2026-12-16';
+  const sample=type==='duration'?(durationSeconds(raw)===null?'28:35:12':raw):
+    type==='time'?(/^\d{1,2}:\d{2}/.test(raw)?raw:'14:35:12'):dateExample;
+  const dates=raw.split(' / ');
+  const example=format=>type==='dates'?(dates.length===2&&dates.every(calendarParts)?dates:['2026-12-16','2026-12-18']).map(v=>formattedTemporal(v,'date',format)).join(' – '):formattedTemporal(sample,type,format);
+  selectMenu($('#format-open'),Array.from(select.options,o=>[o.value,o.text]),select.value,
+    value=>chooseNative('#date-format',value),(value,label)=>'<span>'+esc(label)+'</span><samp>'+esc(example(value))+'</samp>');
+};
 $('#date-open').onclick=()=>selectMenu($('#date-open'),Array.from($('#date-type').options).filter(o=>!o.hidden).map(o=>[o.value,o.text]),$('#date-type').value,value=>{
   $('#date-type').value=value;$('#date-type').dispatchEvent(new Event('change'));
 });
 $('#email-display').onclick=()=>selectMenu($('#email-display'),[['both','Icon + email'],['text','Just email'],['icon','Just icon']],styleFor(table(),selectedAddress()).emailDisplay||'text',emailDisplay=>{
   formatEach(raw=>raw.multiType&&raw.valueMode!=='single'?{emailDisplay,listTypes:[...new Set([...normalizeCellStyle(raw).listTypes,'email'])]}:{type:'email',emailDisplay});
 });
+function borderIcon(name){
+  const frame='M3 3H17V17H3Z',inside='M10 3V17M3 10H17';
+  const path=({All:frame+inside,Outside:frame,Inside:inside,Left:'M3 3V17',Right:'M17 3V17',Top:'M3 3H17',Bottom:'M3 17H17',None:'M4 16L16 4'})[name];
+  return menuIcon(path).replace('<path','<path opacity=".36" stroke-dasharray="1 2" d="'+frame+inside+'"/><path');
+}
 let lineStyle='1px solid',lineColor='#254832';
 $('#borders').onclick=()=>{
   const choices=['All','Outside','Inside','Top','Bottom','Left','Right','None'];
-  if(!toolMenu($('#borders'),'<div class="border-options">'+choices.map(name=>'<button>'+name+'</button>').join('')+'</div><label>Line <select><option value="1px solid">Single</option><option value="1px dashed">Dashed</option><option value="3px solid">Thick</option><option value="3px double">Double</option></select></label><label>Color <input type="color"></label>'))return;
+  if(!toolMenu($('#borders'),'<div class="border-options">'+choices.map(name=>'<button title="'+name+'" aria-label="'+name+'">'+borderIcon(name)+'</button>').join('')+'</div><label>Line <select><option value="1px solid">Single</option><option value="1px dashed">Dashed</option><option value="3px solid">Thick</option><option value="3px double">Double</option></select></label><label>Color <input type="color"></label>'))return;
   const style=flyout.querySelector('select'),color=flyout.querySelector('input');
   style.value=lineStyle;color.value=lineColor;
   style.onchange=()=>lineStyle=style.value;color.oninput=()=>lineColor=color.value;
   flyout.querySelectorAll('button').forEach(button=>button.onclick=()=>{
-    const mode=button.textContent,[a,b,c,d]=selectionBounds();
+    const mode=button.getAttribute('aria-label'),[a,b,c,d]=selectionBounds();
     hideMenu();
     formatEach((raw,address)=>{
       const [r,k]=pos(address),settings={};
@@ -6891,12 +7015,12 @@ $('#borders').onclick=()=>{
 for(const axis of ['row','col']){
   const button=$('#resize-'+axis+'-tools'),standard=axis==='row'?DEFAULT_ROW_HEIGHT:DEFAULT_COLUMN_WIDTH;
   button.onclick=()=>{
-    if(!toolMenu(button,['pixel',axis].map((unit,i)=>'<div class="resize-line">By '+unit+'<button>−1</button><input aria-label="Size in '+unit+'s" type="number" step="'+(i?0.1:1)+'" min="0.1"><button>+1</button></div>').join('')+'<button class="reset-size">Reset size</button>'))return;
+    if(!toolMenu(button,['pixel',axis].map((unit,i)=>'<div class="resize-line">By '+unit+'<button>−1</button><input aria-label="Size in '+unit+'s" type="number" step="1" min="0" inputmode="'+(i?'decimal':'numeric')+'"><button>+1</button></div>').join('')+'<button class="reset-size">Reset size</button>'))return;
     const box=selectionBounds(),i=axis==='row'?0:1,first=box[i],last=box[i+2];
     function refresh(){
       const sizes=measureRulerSizes(canvas,axis),size=sizes[first]??standard;
       flyout.querySelector('[data-resize-delta="-standard"]').disabled=Array.from({length:last-first+1},(_,n)=>sizes[first+n]??standard).some(n=>n<standard*2);
-      flyout.querySelectorAll('input').forEach((field,index)=>field.value=index?Math.round(size/standard*10)/10:Math.round(size));
+      flyout.querySelectorAll('input').forEach((field,index)=>field.value=index?Math.round(size/standard*100)/100:Math.round(size));
     }
     function set(delta,absolute){
       const sizes=measureRulerSizes(canvas,axis);
@@ -6905,7 +7029,7 @@ for(const axis of ['row','col']){
     }
     flyout.querySelectorAll('.resize-line').forEach((line,index)=>{
       const input=line.querySelector('input'),unit=index?standard:1;
-      input.onchange=()=>{if(input.valueAsNumber>0)set(0,Math.round((index?Math.round(+input.value*10)/10:+input.value)*unit));else refresh();};
+      input.onchange=()=>{if(input.valueAsNumber>0)set(0,Math.round((index?Math.round(+input.value*100)/100:+input.value)*unit));else refresh();};
       input.onkeydown=e=>{if(e.key==='Enter')input.blur();};
       line.querySelectorAll('button').forEach((b,j)=>{
         b.dataset.resizeAxis=axis;b.dataset.resizeDelta=(j?'':'-')+(index?'standard':'1');
@@ -6918,17 +7042,18 @@ for(const axis of ['row','col']){
   };
 }
 function growDimension({axis,first,last,sizes}){
-  const row=axis==='row',grid=canvas.querySelector('.layout-grid'),targets={...sizes};
+  const row=axis==='row',grid=canvas.querySelector('.layout-grid'),targets={},standard=row?DEFAULT_ROW_HEIGHT:DEFAULT_COLUMN_WIDTH;
   const cap=state.settings?.resizeMode==='full'?4096:2*(row?DEFAULT_ROW_HEIGHT:DEFAULT_COLUMN_WIDTH);
   grid.classList.add(row?'measure-height':'measure-cell-values');
   for(const cell of grid.querySelectorAll('[data-cell]')){
     const k=pos(cell.dataset.cell)[row?0:1];
-    if(k<first||k>last||cell.closest('tr').hidden)continue;
+    if(k<first||k>last||cell.closest('tr').hidden||cell.dataset.occupied!=='true')continue;
     const value=cell.querySelector('.cell-value');
     const want=row?Math.max(36,value.scrollHeight+16):value.scrollWidth+26+(cell.dataset.dropdown==='true'?20:0);
     targets[k]=Math.max(targets[k]||0,Math.min(cap,want));
   }
   grid.classList.remove('measure-height','measure-cell-values');
+  for(let k=first;k<=last;k++)targets[k]??=standard;
   mutate(()=>state.tables[active]=resizeDimensions(table(),axis,first,last,0,{sizes:targets}));
 }
 
