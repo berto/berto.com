@@ -10080,7 +10080,7 @@ function nativeValidation(value,rawStyle){
   return choices.length?{choices,allowAdd:style.allowAdd}:null;
 }
 function fingerprint(cell,images=[],appearance=null,validation=null){
-  const signature={type:cell?.t||'s',value:cell?.v??'',format:cell?.z==='General'?'':cell?.z||'',link:cell?.l?.Target||'',images:images.map(image=>image.signature||hashText(image.base64||'')),appearance,validation};
+  const signature={type:cell?.t||'s',value:cell?.v??'',...(cell?.f?{formula:cell.f}:{}),format:cell?.z==='General'?'':cell?.z||'',link:cell?.l?.Target||'',images:images.map(image=>image.signature||hashText(image.base64||'')),appearance,validation};
   return JSON.stringify(signature);
 }
 function xmlSection(text,name){return new RegExp('<'+name+'\\b[^>]*>([\\s\\S]*?)<\\/'+name+'>').exec(text)?.[1]||'';}
@@ -10180,7 +10180,10 @@ function finishSpreadsheetArchive(bytes,sheets,writer){
       const value=source.cells[address]??'';
       const settings=styleFor(source,address),projection=spreadsheetCell(value,settings),cell=worksheet[address];
       const [row,column]=pos(address),fixed=!!(source.rowHeights?.[row]||source.columnWidths?.[column]);
-      entries.push({address,value,settings,present:Object.hasOwn(source.cells,address),fixed,projection:fingerprint(cell,projection.images,cellAppearance(source,address),nativeValidation(value,settings))});
+      // Metadata describes the calculated projection, never the original
+      // executable Table expression. A native formula is part of the
+      // fingerprint so an edited formula cannot restore an obsolete cache.
+      entries.push({address,value,settings,present:Object.hasOwn(source.cells,address),fixed,...(cell.f?{formula:cell.f}:{}),projection:fingerprint(cell,projection.images,cellAppearance(source,address),nativeValidation(value,settings))});
       let offset=19050;
       for(const image of projection.images){
         const index=++imageIndex,imageBytes=image.external?null:bytesFromBase64(image.base64),extent=image.external?{width:120,height:72}:imageExtent(imageBytes,image.extension);
@@ -10221,7 +10224,7 @@ function finishSpreadsheetArchive(bytes,sheets,writer){
       sheetXml=after?sheetXml.slice(0,after.index)+block+sheetXml.slice(after.index):sheetXml.replace('</worksheet>',block+'</worksheet>');
       archivePut(archive,path,sheetXml,writer);
     }
-    metadata.sheets.push({name,rows:source.rows,cols:source.cols,rules:source.rules,entries});
+    metadata.sheets.push({name,rows:source.rows,cols:source.cols,rules:[...source.rules,...[...(source.resultTypes||[])].map(([range,type])=>({range,settings:{type}}))],entries});
     archivePut(archive,path,styles.apply(archiveText(archive,path,writer),source),writer);
   }
   styles.finish();
@@ -10248,7 +10251,7 @@ function finishSpreadsheetArchive(bytes,sheets,writer){
 
 function tagText(text,tag){return unxml(new RegExp('<(?:[\\w.-]+:)?'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?'+tag+'>').exec(text)?.[1]||'');}
 function readSpreadsheetExtras(buffer,reader,parsed={}){
-  const result={images:new Map(),metadata:null,validations:new Map(),helperSheets:new Set(),appearances:new Map()};
+  const result={images:new Map(),metadata:null,validations:new Map(),helperSheets:new Set(),appearances:new Map(),uncachedFormulas:new Map()};
   if(!reader.CFB)return result;
   const archive=reader.CFB.read(new Uint8Array(buffer),{type:'array'});
   const appearances=readStyleAppearances(archive,reader);
@@ -10294,6 +10297,17 @@ function readSpreadsheetExtras(buffer,reader,parsed={}){
       const data=attrs(cell[0]);if(data.r&&appearances[Number(data.s)||0])sheetAppearances.set(data.r,appearances[Number(data.s)||0]);
     }
     result.appearances.set(sheet.name,sheetAppearances);
+    // Some writers (including openpyxl) put <v></v> after a formula which
+    // has never been calculated. SheetJS may report that as a numeric zero.
+    // Inspect the worksheet XML to distinguish a real zero cache from absence.
+    const uncached=new Set();
+    for(const match of sheetXml.matchAll(/<(?:[\w.-]+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:[\w.-]+:)?c>)/g)){
+      const data=attrs(match[1]),body=match[2]||'';
+      if(!parsed.Sheets?.[sheet.name]?.[data.r]?.f)continue;
+      const cached=/<(?:[\w.-]+:)?v(?:\s[^>]*)?>([\s\S]*?)<\/(?:[\w.-]+:)?v>/.exec(body);
+      if(!cached||data.t!=='str'&&!cached[1].trim())uncached.add(data.r);
+    }
+    result.uncachedFormulas.set(sheet.name,uncached);
     const rels=relationships(archiveText(archive,relationshipsPath(sheetPath),reader));
     for(const drawingMatch of sheetXml.matchAll(/<(?:[\w.-]+:)?drawing\b[^>]*\/?\s*>/g)){
       const drawingRel=rels.find(rel=>rel.Id===attr(attrs(drawingMatch[0]),'id'));
@@ -10369,6 +10383,7 @@ function restoreSpreadsheetMetadata(sheet,incoming,extras){
     seen.add(entry.address);
     try{
       const projected=spreadsheetCell(entry.value,entry.settings||{}),look=appearanceFor(entry.settings||{},entry.fixed===true);
+      if(typeof entry.formula==='string')projected.cell.f=entry.formula;
       const recomputed=fingerprint(projected.cell,projected.images,look,nativeValidation(entry.value,entry.settings||{}));
       const actual=fingerprint(incoming[entry.address],images.get(entry.address)||[],appearances.get(entry.address)||null,validationIndex.get(entry.address)||null);
       if(recomputed===entry.projection&&actual===entry.projection)matched.push(entry);
@@ -10394,31 +10409,146 @@ function restoreSpreadsheetMetadata(sheet,incoming,extras){
 }
 
 return {spreadsheetCell,importedSpreadsheetCell,finishSpreadsheetArchive,readSpreadsheetExtras,restoreSpreadsheetMetadata};})();
+modules["formula-interop"]=await (async()=>{
+const {pos,styleFor}=modules["model"];
+const {normalizeCellStyle}=modules["cell-values"];
+const {createParser}=modules["formula-parser"];
+const {createCalculator}=modules["formula-engine"];
+
+const parse=createParser();
+// Keep the native subset deliberately small: these functions accept scalar
+// arguments (or explicit ranges for aggregates) in both engines. In particular
+// no web/DDE/external links, volatile functions, names, implicit intersection,
+// array literals, dynamic arrays, or Table/Sheets-only syntax can escape to Excel.
+const aggregates=new Set(['SUM','AVERAGE','MIN','MAX','COUNT','COUNTA']);
+const scalarFunctions=new Set(['ABS','ROUND','ROUNDUP','ROUNDDOWN','SQRT','MOD','IF','IFERROR','AND','OR','NOT','TRUE','FALSE','LEN','LEFT','RIGHT','MID','LOWER','UPPER','TRIM','CONCATENATE','DATE','TIME','YEAR','MONTH','DAY','HOUR','MINUTE','SECOND','INT','POWER','PI','SIN','COS','TAN']);
+const binary=new Set(['+','-','*','/','^','&','=','<>','<','>','<=','>=']);
+const cell=/^\$?[A-Z]+\$?[1-9]\d*$/;
+
+function nativeFormula(source,tables,sheetIndex,names=tables.map(t=>t.name)){
+  if(typeof source!=='string'||!source.startsWith('=')||source.length>8192)return null;
+  try{
+    const {root,parts}=parse(source);
+    const sheetNames=new Map();
+    for(const [index,sheet] of tables.entries()){
+      const key=sheet.name.toUpperCase();
+      sheetNames.set(key,sheetNames.has(key)?-1:index);
+    }
+    const remapped=new Map(),references=[];
+    function check(node,allowRange=false){
+      if(node.op==='number')return Number.isFinite(parts[node.index].value);
+      if(node.op==='string')return true;
+      if(node.op==='name')return ['TRUE','FALSE'].includes(node.name);
+      if(node.op==='ref'){
+        if(node.to!==null&&!allowRange)return false;
+        const index=node.sheet===null?sheetIndex:sheetNames.get(parts[node.sheet].value.toUpperCase());
+        const sheet=tables[index];if(!sheet)return false;
+        for(const token of [node.from,node.to].filter(x=>x!==null)){
+          const value=parts[token].value;
+          if(typeof value!=='string'||!cell.test(value))return false;
+          const [row,column]=pos(value.replaceAll('$',''));
+          if(row>sheet.rows||column>sheet.cols)return false;
+          references.push({index,row,column});
+        }
+        if(node.sheet!==null)remapped.set(node.sheet,names[index]);
+        return true;
+      }
+      if(node.op==='call'){
+        if(node.callee.op!=='name')return false;
+        const name=node.callee.name,aggregate=aggregates.has(name);
+        return (aggregate||scalarFunctions.has(name))&&node.args.every(arg=>arg.op==='empty'||check(arg,aggregate));
+      }
+      if(['u+','u-','%'].includes(node.op))return check(node.a);
+      return binary.has(node.op)&&check(node.a)&&check(node.b);
+    }
+    if(!check(root))return null;
+    const formula=parts.map(({type,value},i)=>{
+      if(type==='sheet')return "'"+remapped.get(i).replaceAll("'","''")+"'!";
+      if(type==='string')return '"'+value.replaceAll('"','""')+'"';
+      return String(value);
+    }).join('');
+    return {formula,references};
+  }catch{return null;}
+}
+
+// Export the current calculation, not an independent volatile refresh. The
+// standalone API builds a calculator when necessary; the editor supplies its
+// own calculator (including approved imports and cached random/time inputs).
+function spreadsheetProjection(workbook,calculator=createCalculator()){
+  const projected=calculator.calculate(workbook);
+  return projected.map((sheet,index)=>{
+    const original=workbook.tables[index],resultTypes=new Map(sheet.resultTypes),native=new Map();
+    for(const address of Object.keys(sheet.cells)){
+      const record=calculator.info(index,address);
+      if(!record)continue;
+      const anchor=calculator.anchor(index,address),[row,column]=pos(address);
+      const [r,c]=pos(anchor||address);
+      const value=anchor?record.output?.[row-r]?.[column-c]:record.value;
+      const style=normalizeCellStyle(styleFor(sheet,address));
+      // Formula results are typed values, not newly entered Auto strings. A
+      // string such as "001", "TRUE" or "=..." remains literal text.
+      const type=value instanceof Error||value==null?'text':
+        typeof value==='string'?(record.type==='hyperlink'||record.type==='image'?record.type:'text'):
+        typeof value==='boolean'?'boolean':
+        typeof value==='number'?(['number','currency','percent','rating','date','datetime','time','duration'].includes(style.type)?style.type:'number'):'text';
+      resultTypes.set(address,type);
+      if(!anchor&&record.output?.length===1&&record.output[0]?.length===1&&
+        value!=null&&!(value instanceof Error)&&['string','number','boolean'].includes(typeof value)&&
+        !['image','hyperlink'].includes(type))native.set(address,{source:original.cells[address],parents:[...record.parents]});
+    }
+    return {sheet:{...sheet,resultTypes},native};
+  });
+}
+
+return {nativeFormula,spreadsheetProjection};})();
 modules["exports"]=await (async()=>{
 const {col,pos,bounds,validateLayout,styleFor}=modules["model"];
 const {cellExportText}=modules["cell-values"];
 const {spreadsheetCell,finishSpreadsheetArchive}=modules["spreadsheet-interop"];
-function csv(sheet) {
+const {nativeFormula,spreadsheetProjection}=modules["formula-interop"];
+function csv(sheet,workbook={tables:[sheet]},calculator){
+  sheet=spreadsheetProjection(workbook,calculator)[workbook.tables.indexOf(sheet)].sheet;
   let rows=1,cols=1;
   for(const cell of Object.keys(sheet.cells)) {const [r,c]=pos(cell);rows=Math.max(rows,r);cols=Math.max(cols,c);}
   return '\uFEFF'+Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=>{
     const address=col(c+1)+(r+1),raw=sheet.cells[address]??'';
     let value=cellExportText(raw,styleFor(sheet,address));
-    if (/^[\s]*[=+@-]/.test(value) && !/^-?\d+(\.\d+)?$/.test(value)) value="'"+value;
+    if (/^[\s]*[=+@-]/.test(value) && !/^-?\d+(\.\d+)?(?:e[+-]?\d+)?$/i.test(value)) value="'"+value;
     return '"'+value.replaceAll('"','""')+'"';
   }).join(',')).join('\r\n')+'\r\n';
 }
-function xlsx(workbook,writer=globalThis.XLSX){
+function xlsx(workbook,writer=globalThis.XLSX,calculator){
   if(!writer?.write||!writer?.utils)throw Error('The Excel exporter did not load. Reopen the complete Table editor.');
   const output=writer.utils.book_new(),names=new Set(),sheets=[];
-  for(const source of workbook.tables){
-    const layout=validateLayout(source),worksheet={},clean=source.name.replace(/[\\/?:*\[\]]/g,'_').replace(/^'+|'+$/g,'').slice(0,31)||'Sheet';
+  const projections=spreadsheetProjection(workbook,calculator);
+  const exportNames=workbook.tables.map(source=>{
+    const clean=source.name.replace(/[\\/?:*\[\]]/g,'_').replace(/^'+|'+$/g,'').slice(0,31)||'Sheet';
     let name=clean;
     for(let i=2;names.has(name.toLowerCase());i++){const suffix=' ('+i+')';name=clean.slice(0,31-suffix.length)+suffix;}
-    names.add(name.toLowerCase());
+    names.add(name.toLowerCase());return name;
+  });
+  const nativeCells=new Map(),dependents=new Map();
+  for(const [index,{native}] of projections.entries())for(const [address,record] of native){
+    const formula=nativeFormula(record.source,workbook.tables,index,exportNames);
+    if(!formula)continue;
+    const id=index+'!'+address;
+    nativeCells.set(id,{formula:formula.formula,parents:record.parents});
+    for(const parent of record.parents){
+      if(!dependents.has(parent))dependents.set(parent,[]);
+      dependents.get(parent).push(id);
+    }
+  }
+  // An Excel recalculation must not silently change a result which depended on
+  // a Table-only function, spill, volatile snapshot or error that was flattened.
+  const frozen=[...dependents.keys()].filter(id=>!nativeCells.has(id));
+  for(const id of frozen)for(const child of dependents.get(id)||[])if(nativeCells.delete(child))frozen.push(child);
+  for(const [index,{sheet:source}] of projections.entries()){
+    const layout=validateLayout(source),worksheet={},name=exportNames[index];
     let rows=Math.max(1,source.rows||1),cols=Math.max(1,source.cols||1);
     for(const [address,value] of Object.entries(source.cells)){
       const projection=spreadsheetCell(value,styleFor(source,address));worksheet[address]=projection.cell;
+      const formula=nativeCells.get(index+'!'+address);
+      if(formula)worksheet[address].f=formula.formula;
       const [row,column]=pos(address);rows=Math.max(rows,row);cols=Math.max(cols,column);
     }
     for(let row=1;row<=rows;row++)for(let column=1;column<=cols;column++){
@@ -10439,7 +10569,7 @@ function xlsx(workbook,writer=globalThis.XLSX){
   return new Blob([enriched],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 // BIFF8 workbook stream. Shared strings store literal Unicode text, including leading zeros.
-function xls(workbook) {
+function xls(workbook,calculator) {
   const word=n=>[n&255,(n>>>8)&255], dword=n=>[...word(n),...word(n>>>16)];
   const record=(id,data=[])=>Uint8Array.from([...word(id),...word(data.length),...data]);
   const unicode=s=>{const bytes=[];for(let i=0;i<s.length;i++)bytes.push(...word(s.charCodeAt(i)));return bytes;};
@@ -10448,7 +10578,7 @@ function xls(workbook) {
   let cellCount=0;
   const strings=new Map();
   const globals=[bof(5),record(0x42,word(1200))],names=new Set(),sheets=[];
-  for(const sheet of workbook.tables) {
+  for(const {sheet} of spreadsheetProjection(workbook,calculator)) {
     const layout=validateLayout(sheet);
     const clean=sheet.name.replace(/[\\/?:*\[\]]/g,'_').replace(/^'+|'+$/g,'').slice(0,31)||'Sheet';
     let name=clean;
@@ -10456,8 +10586,16 @@ function xls(workbook) {
     names.add(name.toLowerCase());
     const blocks=[bof(16),record(0x0200,[...dword(0),...dword(sheet.rows),...word(0),...word(sheet.cols),0,0])];
     for(const [address,raw] of Object.entries(sheet.cells)){
-      const value=cellExportText(raw,styleFor(sheet,address));
+      const style=styleFor(sheet,address),value=cellExportText(raw,style);
       const [r,c]=pos(address);
+      if(sheet.resultTypes?.has(address)){
+        const typed=spreadsheetCell(raw,style).cell;
+        if(typed.t==='n'&&['number','currency','percent','rating'].includes(style.type)){
+          const bytes=new Uint8Array(8);new DataView(bytes.buffer).setFloat64(0,typed.v,true);
+          blocks.push(record(0x0203,[...word(r-1),...word(c-1),0,0,...bytes]));continue;
+        }
+        if(typed.t==='b'){blocks.push(record(0x0205,[...word(r-1),...word(c-1),0,0,typed.v?1:0,0]));continue;}
+      }
       if(value.length>32767)throw Error('Excel supports at most 32,767 characters per cell ('+address+').');
       if(!strings.has(value))strings.set(value,strings.size);
       cellCount++;
@@ -10907,8 +11045,10 @@ function reviewMerge(initialPreview, commit) {
 
 return {reviewMerge};})();
 modules["imports"]=await (async()=>{
-const {col,pos,parse,validateLayout,MIN_ROW_HEIGHT,MIN_COLUMN_WIDTH,MAX_DIMENSION_SIZE}=modules["model"];
+const {col,pos,parse,validateLayout,styleFor,MIN_ROW_HEIGHT,MIN_COLUMN_WIDTH,MAX_DIMENSION_SIZE}=modules["model"];
 const {importedSpreadsheetCell,readSpreadsheetExtras,restoreSpreadsheetMetadata}=modules["spreadsheet-interop"];
+const {nativeFormula}=modules["formula-interop"];
+const {normalizeCellStyle}=modules["cell-values"];
 
 const MAX_ROWS=1000,MAX_COLS=100,MAX_FILE=64*1024*1024,MAX_EXPANDED=128*1024*1024;
 const gridLimit=()=>new Error('Table supports up to 1,000 rows and 100 columns per sheet.');
@@ -10982,7 +11122,14 @@ function readCsv(text,name){
     for(const row of csvRecords(text,separator)){
       if(++r>MAX_ROWS)throw gridLimit();
       sheet.cols=Math.max(sheet.cols,row.length);
-      row.forEach((v,c)=>{if(v!=='')sheet.cells[col(c+1)+r]=v;});
+      row.forEach((v,c)=>{
+        if(v==='')return;
+        const address=col(c+1)+r;
+        sheet.cells[address]=v;
+        // CSV contains values, not formulas. Pin leading '=' to Text while
+        // leaving ordinary fields in Auto for existing type inference.
+        if(v.startsWith('='))sheet.rules.push({range:address,settings:{type:'text'}});
+      });
     }
     sheet.rows=r;
     return {title:name,tables:[sheet]};
@@ -11011,19 +11158,20 @@ function validateZip(buffer){
   }
   if(at>start+size||!count)throw new Error('This XLSX directory is invalid.');
 }
-function readExcel(buffer,ext,title,reader){
+function readExcel(buffer,ext,title,reader,{formulas=true}={}){
   const b=new Uint8Array(buffer);
   if(ext==='xlsx')validateZip(buffer);
   else if(!(b[0]===0xd0&&b[1]===0xcf&&b[2]===0x11&&b[3]===0xe0)&&
           !(b[0]===0x09&&[0x00,0x02,0x04,0x08].includes(b[1])))
     throw new Error('This XLS is not a readable Excel file.');
   if(!reader)throw new Error('The Excel importer did not load. Reopen the complete Table editor.');
-  const parsed=reader.read(buffer,{type:'array',sheetRows:MAX_ROWS+1,cellFormula:false,cellHTML:false,bookVBA:false,cellNF:true,cellStyles:true});
+  const parsed=reader.read(buffer,{type:'array',sheetRows:MAX_ROWS+1,cellFormula:ext==='xlsx',sheetStubs:true,cellHTML:false,bookVBA:false,cellNF:true,cellStyles:true});
   const extras=ext==='xlsx'?readSpreadsheetExtras(buffer,reader,parsed):null;
   const sheetNames=parsed.SheetNames.filter(name=>!extras?.helperSheets.has(name));
   if(!sheetNames.length)throw new Error('The Excel file has no worksheets.');
   if(sheetNames.length>100)throw new Error('Table can import up to 100 worksheets.');
-  return {title,tables:Array.from(sheetNames,name=>{
+  const formulaSheets=sheetNames.map(name=>({name,rows:MAX_ROWS,cols:MAX_COLS})),required=new Map();
+  const tables=Array.from(sheetNames,(name,index)=>{
     const incoming=parsed.Sheets[name],sheet=emptySheet(name);
     if(!incoming)throw new Error('Could not read the worksheet '+name+'.');
     const declared=incoming['!fullref']||incoming['!ref'];
@@ -11032,16 +11180,41 @@ function readExcel(buffer,ext,title,reader){
       if(last.r>=MAX_ROWS||last.c>=MAX_COLS)throw gridLimit();
       sheet.rows=Math.max(sheet.rows,last.r+1);sheet.cols=Math.max(sheet.cols,last.c+1);
     }
+    const live=new Map(),textCells=new Map(),missingCacheValues=new Map(),uncached=extras?.uncachedFormulas.get(name);
     for(const [address,cell] of Object.entries(incoming)){
-      if(!/^[A-Z]+[1-9]\d*$/.test(address)||cell?.v==null)continue;
+      if(!/^[A-Z]+[1-9]\d*$/.test(address)||cell?.v==null&&!cell?.f)continue;
       const [row,column]=pos(address);
       if(row>MAX_ROWS||column>MAX_COLS)throw gridLimit();
-      // Import cached values and explicit types. Formulas/macros never execute;
-      // hyperlinks and images are restricted to safe schemes by the renderer.
-      const imported=importedSpreadsheetCell(cell,reader,{date1904:parsed.Workbook?.WBProps?.date1904===true});
-      sheet.cells[address]=imported.value;
-      if(imported.settings.type!=='text')sheet.rules.push({range:address,settings:imported.settings});
+      // Only a conservative subset of local Excel formulas can become live.
+      // Unsupported/external/array formulas use their cache, never execute.
+      const formula=ext==='xlsx'&&formulas&&cell.f&&!cell.F&&!cell.D?nativeFormula('='+cell.f,formulaSheets,index):null;
+      const missing=cell.v==null||uncached?.has(address);
+      const imported=missing?{value:cell.f?'='+cell.f:'',settings:{type:'text'}}:importedSpreadsheetCell(cell,reader,{date1904:parsed.Workbook?.WBProps?.date1904===true});
+      if(formula){
+        const value='='+formula.formula;
+        const settings={...imported.settings,...(imported.settings.type==='text'?{type:'auto'}:{})};
+        live.set(address,{value,settings});
+        for(const ref of formula.references){
+          const size=required.get(ref.index)||{rows:1,cols:1};
+          size.rows=Math.max(size.rows,ref.row);size.cols=Math.max(size.cols,ref.column);required.set(ref.index,size);
+        }
+        sheet.cells[address]=value;sheet.rules.push({range:address,settings});
+      }else{
+        sheet.cells[address]=imported.value;
+        if(missing&&cell.f)missingCacheValues.set(address,imported.value);
+        if(imported.settings.type==='text'){
+          const columns=textCells.get(row)||[];columns.push(column);textCells.set(row,columns);
+        }else sheet.rules.push({range:address,settings:imported.settings});
+      }
       sheet.rows=Math.max(sheet.rows,row);sheet.cols=Math.max(sheet.cols,column);
+    }
+    for(const [row,columns] of textCells){
+      columns.sort((a,b)=>a-b);
+      for(let i=0;i<columns.length;){
+        const first=columns[i];let last=first;
+        while(++i<columns.length&&columns[i]===last+1)last=columns[i];
+        sheet.rules.push({range:col(first)+row+(last===first?'':':'+col(last)+row),settings:{type:'text'}});
+      }
     }
     if(incoming['!merges']?.length){
       sheet.merges=Array.from(incoming['!merges'],({s,e})=>{
@@ -11067,10 +11240,25 @@ function readExcel(buffer,ext,title,reader){
       if(Object.keys(values).length)sheet[key]=values;
     }
     if(extras)restoreSpreadsheetMetadata(sheet,incoming,extras);
+    // Custom XML is supplemental, not authority to execute a cell. In old
+    // exports or untrusted metadata a literal = value could otherwise become
+    // live when Auto rules are restored. Native worksheet formulas win.
+    for(const [address,{value,settings}] of live){
+      sheet.cells[address]=value;
+      const style=normalizeCellStyle(styleFor(sheet,address));
+      if(style.type==='text'||style.valueMode!=='single')sheet.rules.push({range:address,settings:{...settings,valueMode:'single'}});
+    }
+    for(const [address,value] of missingCacheValues)sheet.cells[address]=value;
+    for(const [address,value] of Object.entries(sheet.cells))if(value.startsWith('=')&&!live.has(address)&&styleFor(sheet,address).type!=='text')
+      sheet.rules.push({range:address,settings:{type:'text'}});
     return sheet;
-  })};
+  });
+  for(const [index,size] of required){
+    tables[index].rows=Math.max(tables[index].rows,size.rows);tables[index].cols=Math.max(tables[index].cols,size.cols);
+  }
+  return {title,tables};
 }
-async function readImport(file,reader=globalThis.XLSX){
+async function readImport(file,reader=globalThis.XLSX,options){
   if(!file?.size)throw new Error('The selected file is empty.');
   if(file.size>MAX_FILE)throw new Error('Choose a file up to 64 MB.');
   const ext=file.name.split('.').at(-1).toLowerCase();
@@ -11079,7 +11267,7 @@ async function readImport(file,reader=globalThis.XLSX){
   const buffer=await file.arrayBuffer();
   if(ext==='md'||ext==='txt')return parse(decodeText(buffer));
   if(ext==='csv')return readCsv(decodeText(buffer),prefix);
-  return readExcel(buffer,ext,prefix,reader);
+  return readExcel(buffer,ext,prefix,reader,options);
 }
 
 return {CsvSeparatorChoice,readImport};})();
@@ -11979,12 +12167,28 @@ $('#title').onchange=e=>mutate(()=>state.title=e.target.value||'Untitled doc');$
       next=await chooseCsvSeparator(err);
       if(!next)return;
     }
-    const destination=await chooseImportDestination(next);
+    const excel=/\.xlsx$/i.test(file.name);
+    const destination=await chooseImportDestination(next,excel);
     if(!destination)return;
     if(before!==state||beforeData!==serialize(state)||sharing.info()?.id!==documentId||!sharing.canStructure())throw Error('The active doc changed. Select the import file again.');
     if(destination==='replace'&&documentId&&!confirm('Replace the current doc draft with '+next.title+'? Nothing is sent to the server until you save.'))return;
     if(view==='source'&&$('.source')?.value!==serialize(state)&&!confirm('Discard unapplied source edits and import this doc?'))return;
     if(destination==='append'&&state.tables.length+next.tables.length>30)throw Error('A doc supports up to 30 sheets.');
+    // A selected-cell import is a value placement, not an Excel workbook.
+    // Avoid rebinding references to unrelated cells/sheets when names collide.
+    const valuesOnly=excel&&(destination==='cell'||destination==='append'&&next.tables.some(sheet=>state.tables.some(t=>t.name.toUpperCase()===sheet.name.toUpperCase())));
+    if(valuesOnly){
+      next=await readImport(file,globalThis.XLSX,{formulas:false});
+      if(before!==state||beforeData!==serialize(state)||sharing.info()?.id!==documentId||!sharing.canStructure())throw Error('The active doc changed. Select the import file again.');
+      if(destination==='append'){
+        const used=new Set(state.tables.map(t=>t.name.toUpperCase()));
+        for(const sheet of next.tables){
+          const original=sheet.name;let name=original;
+          for(let index=2;used.has(name.toUpperCase());index++)name=original+' ('+index+')';
+          sheet.name=name;used.add(name.toUpperCase());
+        }
+      }
+    }
     if(destination==='cell'){
       const incoming=next.tables[0],target=table(),[r,c]=anchor;
       if(r+incoming.rows-1>1000||c+incoming.cols-1>100)throw Error('The imported sheet does not fit here.');
@@ -11997,6 +12201,7 @@ $('#title').onchange=e=>mutate(()=>state.title=e.target.value||'Untitled doc');$
         state.tables[active]=nextTarget;
         view='grid';selectionAxis=null;anchor=[r,c];end=[r+incoming.rows-1,c+incoming.cols-1];
       });
+      if(valuesOnly)toast('Imported cached Excel values');
       return;
     }
     mutate(()=>{
@@ -12004,7 +12209,7 @@ $('#title').onchange=e=>mutate(()=>state.title=e.target.value||'Untitled doc');$
       else{state=next;active=0;cloud?.detached();}
       view='grid';selectionAxis=null;anchor=end=initialCell;
     });
-    toast('Doc imported');
+    toast(valuesOnly?'Imported cached Excel values (overlapping sheet names renamed)':'Doc imported');
   }catch(err){toast(err.message||'This file could not be imported.');}
   finally{$('#import').disabled=!sharing.canStructure();}
 };render();
@@ -12074,9 +12279,9 @@ function refreshClock(){
 setInterval(refreshClock,10000);
 document.addEventListener('visibilitychange',refreshClock);
 window.addEventListener('pageshow',event=>{if(event.persisted)refreshClock();});
-function chooseImportDestination(next){
+function chooseImportDestination(next,excel=false){
   const dialog=document.createElement('dialog');
-  dialog.innerHTML='<form method="dialog"><h3>Import '+esc(next.title)+'</h3><p>Where should the imported sheets go?</p>'+(next.tables.length===1?'<button value="cell">Start at '+addr(anchor)+'</button> ':'')+'<button value="append">Add as new sheets</button> <button value="replace">Replace doc</button> <button value="">Cancel</button></form>';
+  dialog.innerHTML='<form method="dialog"><h3>Import '+esc(next.title)+'</h3><p>Where should the imported sheets go?</p>'+(excel?'<p>Compatible formulas are kept in new sheets. Importing at a cell or into overlapping sheet names uses cached values.</p>':'')+(next.tables.length===1?'<button value="cell">Start at '+addr(anchor)+'</button> ':'')+'<button value="append">Add as new sheets</button> <button value="replace">Replace doc</button> <button value="">Cancel</button></form>';
   document.body.append(dialog);dialog.showModal();
   return new Promise(resolve=>dialog.onclose=()=>{dialog.remove();resolve(dialog.returnValue);});
 }
@@ -12184,9 +12389,9 @@ $('#share').onclick=event=>{
   if($('#protect-file'))panelAction('#protect-file',()=>copy(true));
   panelAction('#encrypted-html',()=>copy(true));
   if($('#as-html'))panelAction('#as-html',()=>copy(false));
-  panelAction('#as-csv',()=>download(safeName(table().name)+'.csv',new Blob([csv(table())],{type:'text/csv;charset=utf-8'})));
-  panelAction('#as-xlsx',()=>download(safeName(state.title)+'.xlsx',xlsx(state)));
-  panelAction('#as-xls',()=>download(safeName(state.title)+'.xls',xls(state)));
+  panelAction('#as-csv',()=>download(safeName(table().name)+'.csv',new Blob([csv(table(),state,calculator)],{type:'text/csv;charset=utf-8'})));
+  panelAction('#as-xlsx',()=>download(safeName(state.title)+'.xlsx',xlsx(state,globalThis.XLSX,calculator)));
+  panelAction('#as-xls',()=>download(safeName(state.title)+'.xls',xls(state,calculator)));
   panelAction('#as-md',()=>download(safeName(state.title)+'.md',new Blob([payload.markdown],{type:'text/markdown'})));
 };
 async function readCopy(file){
