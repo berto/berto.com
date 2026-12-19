@@ -710,7 +710,9 @@ table.grid.layout-grid{table-layout:fixed;width:max-content;min-width:0}
   --overlap-y:var(--cell-border-width)
 }
 #canvas:not(:focus-within):not(.editing-cell) .grid,body.unfocused .grid{--frame-color:#b8b8b8}
-.grid.layout-grid tbody tr:first-child{--overlap-y:0px}
+/* The first selection shares a pixel with the controls divider (z-index 10). */
+.grid.layout-grid[data-show-rulers="false"] tbody tr:first-child > td:is(.current,:has(.compact-part.current)){z-index:11}
+.grid.layout-grid[data-show-rulers="true"] tbody tr:first-child{--overlap-y:0px}
 .grid.layout-grid[data-show-rulers="true"] [aria-colindex="1"]{--overlap-x:0px}
 .grid.layout-grid td.current{
   z-index:2;
