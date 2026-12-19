@@ -592,11 +592,14 @@ table.grid.layout-grid{table-layout:fixed;width:max-content;min-width:0}
 .grid.layout-grid.measure-cell-values .cell-choice-control{max-width:none;flex-wrap:nowrap}
 .grid.layout-grid.measure-cell-values .cell-choice-option,.grid.layout-grid.measure-cell-values .choice-label{max-width:none;white-space:nowrap}
 
-/* Use the same real border on both exposed edges of a headerless sheet.
-   Clip the top pixel at rest so only the toolbar divider is visible. */
+/* Keep the top border inside the scrolling layer. WebKit clips negative
+   content offsets before rubber-banding. Overlap the fixed divider with
+   the scrollport itself so the two lines occupy one pixel at rest. */
 .grid.layout-grid[data-show-rulers="false"][data-show-grid-lines="true"]{
   border-left:1px solid var(--line);
-  border-top:1px solid var(--line);
+  border-top:1px solid var(--line)
+}
+#canvas:has(> .layout-grid[data-show-rulers="false"][data-show-grid-lines="true"]){
   margin-top:-1px
 }
 /* These one-pixel lines sit outside the rulers. The scrollport clips them at
