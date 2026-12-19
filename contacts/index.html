@@ -549,6 +549,13 @@ table.grid.layout-grid{table-layout:fixed;width:max-content;min-width:0}
 .grid.layout-grid.measure-cell-values .cell-choice-control{max-width:none;flex-wrap:nowrap}
 .grid.layout-grid.measure-cell-values .cell-choice-option,.grid.layout-grid.measure-cell-values .choice-label{max-width:none;white-space:nowrap}
 
+/* Use the same real border on both exposed edges of a headerless sheet.
+   Clip the top pixel at rest so only the toolbar divider is visible. */
+.grid.layout-grid[data-show-rulers="false"][data-show-grid-lines="true"]{
+  border-left:1px solid var(--line);
+  border-top:1px solid var(--line);
+  margin-top:-1px
+}
 /* These one-pixel lines sit outside the rulers. The scrollport clips them at
    rest; native elastic scrolling reveals the same border on the outer edge. */
 .grid.layout-grid[data-show-rulers="true"] :is(thead th,th.row-number){overflow:visible}
@@ -1002,10 +1009,6 @@ table.grid.layout-grid{table-layout:fixed;width:max-content;min-width:0}
   white-space:pre;overflow-wrap:normal;overflow-x:auto;scrollbar-width:none
 }
 #undo svg{position:relative;left:1.5px}
-.grid.layout-grid[data-show-rulers="false"][data-show-grid-lines="true"]{
-  /* The scrollport clips the outside top edge until elastic scrolling exposes it. */
-  border-left:1px solid var(--line);box-shadow:0 -1px var(--line)
-}
 #tips span,#formula-help{background:#151515;color:white}
 #formula-help{
   position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);
