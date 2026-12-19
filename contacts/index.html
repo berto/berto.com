@@ -22,7 +22,7 @@
    visible viewport. Fixed root positioning prevents browser focus scrolling. */
 html { height: 100%; overflow: hidden; }
 body { position: fixed; inset: 0; width: 100%; height: var(--workspace-height, 100dvh); }
-body > aside, body > main {
+body > aside, body > main, body > .tool-flyout {
   transform: translate(var(--keyboard-offset-x, 0px), var(--keyboard-offset-y, 0px));
 }
 main { min-height: 0; }
@@ -412,6 +412,9 @@ table.grid.layout-grid{table-layout:fixed;width:max-content;min-width:0}
 .tool-flyout button[data-option]:hover,.tool-flyout button[data-option][aria-pressed=true]{background:#e7f0e9}
 .tool-flyout samp{margin-left:auto;font-size:12px;color:#577061;text-align:right}
 .tool-flyout .resize-line input,.tool-flyout .resize-line button{font:inherit;border:1px solid var(--line);border-radius:5px;height:32px;text-align:center;padding:0 8px;appearance:textfield;font-variant-numeric:tabular-nums}
+@media (any-pointer:coarse) {
+  .tool-flyout .resize-line input{font-size:16px}
+}
 .resize-line input::-webkit-inner-spin-button,.resize-line input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .border-options{grid-template-columns:repeat(4,36px)}
 .border-options button{display:grid;place-items:center;width:36px;height:34px;padding:0}
@@ -9465,6 +9468,33 @@ function createCellEditor({canvas, version, onFinish, onConfigureOptions,formula
     root.style.setProperty('--keyboard-offset-y', y + 'px');
   }
 
+  function holdLayout() {
+    clearTimeout(releaseTimer);
+    const v = viewport();
+    if (!lock) {
+      lock = {width: window.innerWidth, height: document.body.getBoundingClientRect().height,
+        visualHeight: v.height, originLeft: v.left, originTop: v.top, scale: v.scale, x: 0, y: 0};
+      setLayoutHeight(lock.height);
+    }
+  }
+
+  function releaseAfterKeyboard() {
+    // Retain the pre-keyboard layout through the closing animation. The
+    // bounded fallback also releases after a desktop window was resized.
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(() => { if (!session && !resizeFieldFocused()) releaseLayout(); }, 1000);
+    scheduleViewport();
+  }
+
+  // The resize menu lives outside the cell editor but opens the same keyboard.
+  const resizeFieldFocused=()=>document.activeElement?.matches('.tool-flyout .resize-line input');
+  document.addEventListener('focusin',event=>{
+    if(event.target.matches('.tool-flyout .resize-line input'))holdLayout();
+  });
+  document.addEventListener('focusout',event=>{
+    if(event.target.matches('.tool-flyout .resize-line input'))releaseAfterKeyboard();
+  });
+
   function releaseLayout() {
     clearTimeout(releaseTimer);
     lock = null;
@@ -9574,7 +9604,7 @@ function createCellEditor({canvas, version, onFinish, onConfigureOptions,formula
       lock.x = v.left - lock.originLeft;
       lock.y = v.top - lock.originTop;
       setOffset(lock.x, lock.y);
-      if (!session && v.height >= lock.visualHeight - 2 && window.innerHeight >= lock.height - 2) releaseLayout();
+      if (!session && !resizeFieldFocused() && v.height >= lock.visualHeight - 2 && window.innerHeight >= lock.height - 2) releaseLayout();
     } else {
       setLayoutHeight(window.innerHeight);
     }
@@ -9664,11 +9694,7 @@ function createCellEditor({canvas, version, onFinish, onConfigureOptions,formula
     if(panel.contains(document.activeElement))document.activeElement.blur();
     onFinish({...completed,value,commit,move,convertToList});
     if (focusGrid) focusWithoutScroll(canvas, canvas);
-    // Retain the pre-keyboard layout through the closing animation. The
-    // bounded fallback also releases after a desktop window was resized.
-    clearTimeout(releaseTimer);
-    releaseTimer = setTimeout(() => { if (!session) releaseLayout(); }, 1000);
-    scheduleViewport();
+    releaseAfterKeyboard();
   }
 
   function submitSingleValue(event){
@@ -9738,13 +9764,7 @@ function createCellEditor({canvas, version, onFinish, onConfigureOptions,formula
   return {
     open({address, context, value, first, insertFormula=false, type, style:rawStyle={}, replace = false ,allowMultiTag=false}) {
       if (session) finish(false, {focusGrid: false});
-      clearTimeout(releaseTimer);
-      const v = viewport();
-      if (!lock) {
-        lock = {width: window.innerWidth, height: document.body.getBoundingClientRect().height,
-          visualHeight: v.height, originLeft: v.left, originTop: v.top, scale: v.scale, x: 0, y: 0};
-        setLayoutHeight(lock.height);
-      }
+      holdLayout();
       let style=normalizeCellStyle({...rawStyle,...(type?{type}:{})});type=style.type;
       // Preserve the saved cell format. Formula sources always open as
       // editable expressions even when their result is a rating or boolean.
@@ -13277,8 +13297,27 @@ function guardSingle(apply){
   });
 }
 
-window.addEventListener('blur',()=>document.body.classList.add('unfocused'));
-window.addEventListener('focus',()=>document.body.classList.remove('unfocused'));
+// On resume the browser can leave focus on the document instead of the grid.
+// Wait for native focus restoration and leave any focused control alone.
+let resumeFrame;
+function suspendGridFocus(){
+  cancelAnimationFrame(resumeFrame);
+  document.body.classList.add('unfocused');
+}
+function resumeGridFocus(){
+  cancelAnimationFrame(resumeFrame);
+  resumeFrame=requestAnimationFrame(()=>{
+    if(document.hidden)return;
+    document.body.classList.remove('unfocused');
+    const focused=document.activeElement;
+    if(focused&&focused!==document.body&&focused!==document.documentElement)return;
+    if(canvas.querySelector('.current')&&$('#currency-picker').hidden)returnToGrid();
+  });
+}
+window.addEventListener('blur',suspendGridFocus);
+window.addEventListener('focus',resumeGridFocus);
+window.addEventListener('pageshow',event=>{if(event.persisted)resumeGridFocus();});
+document.addEventListener('visibilitychange',()=>document.hidden?suspendGridFocus():resumeGridFocus());
 const flyout=document.createElement('div');
 flyout.className='tool-flyout';flyout.hidden=true;document.body.append(flyout);
 let trigger=null;
