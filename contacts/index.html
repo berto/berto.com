@@ -3118,7 +3118,8 @@ function mountPivot(container,sheet,range,config,readValue=(r,c)=>sheet.cells[co
   container.replaceChildren(root);
   output.setAttribute('aria-live','polite');
   function refresh(){
-    try{preview(output,buildPivot(sheet,range,opts,readValue,include));}
+    const now=new Date();
+    try{preview(output,buildPivot(sheet,range,opts,readValue,include&&(row=>include(row,now))));}
     catch(error){output.replaceChildren(element('div','pivot-warning',error.message));}
   }
   function draw(){
@@ -8634,6 +8635,7 @@ function filterExpression(source,column){
   const {root,parts}=expression;
   function check(node){
     if(!node||typeof node!=='object')return;
+    if(node.op==='call'&&['TODAY','NOW'].includes(node.callee.name))expression.usesTime=true;
     if(node.op==='ref'){
       if(node.sheet!==null)throw Error('Use references on the source sheet.');
       if(column&&(node.to===null||[node.from,node.to].some(i=>!/^\$?[A-Z]+$/.test(parts[i].value))||
@@ -8649,9 +8651,20 @@ function filterExpression(source,column){
   return expression;
 }
 
+// Inspect only formula fields. Literal criteria and quoted function names
+// are text, and invalid rules still fail closed when matching a row.
+function filterUsesTime(filter){
+  function timed(source,column){
+    try{return !!filterExpression(source,column).usesTime;}
+    catch{return false;}
+  }
+  return filter?.rules.some(rule=>rule.op==='formula'?timed(rule.value,false):
+    (rule.evaluate&&timed(rule.value,false))||(rule.expression&&timed(rule.expression,true)));
+}
+
 // A:A means this row's A. Explicit relative rows in a custom condition
 // advance from the first record, while $ anchors stay fixed.
-function filterResult(sheet,row,header,source,column=false,restrict=column){
+function filterResult(sheet,row,header,source,column=false,restrict=column,now=new Date()){
   const expression=filterExpression(source,restrict);
   let budget=50000;
   function step(){if(--budget<0)fail('#NUM!');}
@@ -8679,7 +8692,7 @@ function filterResult(sheet,row,header,source,column=false,restrict=column){
     return range;
   }
   const value=scalar(evaluateFormula(expression,{
-    step,parse,now:new Date(),random:Math.random,volatile:(_,generate)=>generate(),cache:new Map(),
+    step,parse,now,random:Math.random,volatile:(_,generate)=>generate(),cache:new Map(),
     here:{s:0,row,c:1,bottom:row,end:1},sheetNames:[sheet.name],reference:locate,read,
     width:r=>sheet.columnWidths?.[r.c]??155,key:JSON.stringify,subtotal:read,formula:()=>null,spillResult:()=>null
   }));
@@ -8690,7 +8703,7 @@ function filterResult(sheet,row,header,source,column=false,restrict=column){
   return String(value??'');
 }
 
-return {filterExpression,filterResult};})();
+return {filterExpression,filterUsesTime,filterResult};})();
 modules["data-views"]=await (async()=>{
 const {filterResult}=modules["filter-formulas"];
 const {col,pos,bounds,styleFor,validateLayout}=modules["model"];
@@ -8805,7 +8818,7 @@ function matches(values,{value,op,to}){
     return op==='gt'?n>0:op==='gte'?n>=0:op==='lt'?n<0:op==='lte'?n<=0:n>=0&&compare(v.key,comparison(to))<=0;
   });
 }
-function rowMatches(sheet,r,filter,left=1,right=sheet.cols,header){
+function rowMatches(sheet,r,filter,left=1,right=sheet.cols,header,now=sheet.filterTime){
   if(!filter?.rules.length)return true;
   const cache=new Map();
   function get(c){
@@ -8815,11 +8828,12 @@ function rowMatches(sheet,r,filter,left=1,right=sheet.cols,header){
   return filter.rules[filter.match==='any'?'some':'every'](rule=>{
     if(rule.expression||rule.op==='formula'||rule.evaluate){
       try{
+        now??=new Date();
         const top=header??detectHeader(sheet);
-        if(rule.op==='formula')return filterResult(sheet,r,top,rule.value);
-        if(rule.evaluate)rule={...rule,value:filterResult(sheet,r,top,rule.value,true,false)};
+        if(rule.op==='formula')return filterResult(sheet,r,top,rule.value,false,false,now);
+        if(rule.evaluate)rule={...rule,value:filterResult(sheet,r,top,rule.value,true,false,now)};
         if(rule.expression){
-          const value=filterResult(sheet,r,top,rule.expression,true);
+          const value=filterResult(sheet,r,top,rule.expression,true,true,now);
           return matches([{raw:fold(value),label:fold(value),key:comparison(value)}],rule);
         }
       }catch{return false;}
@@ -8895,11 +8909,11 @@ function reorderRows(sheet,map,translate,spills=new Set()){
   validateLayout(next);
   return next;
 }
-function buildView(tab,source){
+function buildView(tab,source,now=new Date()){
   const d=tab.derived;
   if(!source||source.derived)throw Error('Choose a source table for this view.');
   const range=viewRange(source,d.range,d.header),[top,left,bottom,right]=range;
-  const include=r=>rowMatches(source,r,d.filter,left,right,top);
+  const include=r=>rowMatches(source,r,d.filter,left,right,top,now);
   if(d.kind==='pivot')return {...tab,...pivotTable(source,range,d.config,(r,c)=>source.cells[address(r,c)]??'',include)};
   const cells={},map=new Map([[top,1]]),resultTypes=new Map();
   for(let r=top+1;r<=bottom;r++){
@@ -8965,10 +8979,10 @@ function headerPicker(sheet,text,header,change,source=false){
   return label;
 }
 function distinctValues(sheet,rule,[header,left,bottom,right]){
-  const values=new Set();
+  const values=new Set(),now=new Date();
   for(let r=header+1;r<=bottom;r++){
     if(rule.expression!==undefined){
-      try{values.add(filterResult(sheet,r,header,rule.expression,true));}catch{continue;}
+      try{values.add(filterResult(sheet,r,header,rule.expression,true,true,now));}catch{continue;}
     }else for(let c=rule.col||left;c<=(rule.col||right);c++){
       const a=col(c)+r;
       values.add(cellPlainText(sheet.cells[a],styleFor(sheet,a)));
@@ -9160,7 +9174,7 @@ function configureView({panel,show,tables,active,selection,existing,kind,save,pi
       getFilter=ruleEditor(filters,source,{range,settings:getFilter?.draft||saved?.filter,compact:true});
       if(pivot){
         const axes=control('div');fields.append(axes);
-        const include=row=>rowMatches(source,row,getFilter(),c,x,r);
+        const include=(row,now)=>rowMatches(source,row,getFilter(),c,x,r,now);
         getPivot=mountPivot(axes,source,range,getPivot?.draft||saved?.config||null,(r,c)=>source.cells[col(c)+r]??'',include);
         filters.oninput=filters.onchange=getPivot.refresh;
         filters.onclick=e=>{if(e.target.closest('button'))getPivot.refresh();};
@@ -9230,6 +9244,7 @@ function pivotFilters(bar,derived,editable,edit,remove){
 return {ruleEditor,openRules,addHeaderControls,configureView,optionsSource,pivotFilters};})();
 modules["formula-engine"]=await (async()=>{
 const {outputType,validate,reference,inputValue,display}=modules["formula-values"];
+const {filterUsesTime}=modules["filter-formulas"];
 const {buildView}=modules["data-views"];
 const {col,pos,styleFor,mergedRangeFor}=modules["model"];
 const {normalizeCellStyle,cellPlainText,isCellList}=modules["cell-values"];
@@ -9270,9 +9285,42 @@ function inputKey(id,source){
 function createCalculator({clock=()=>new Date(),random=Math.random,savedInputs={},remember=null,timeOnly=false}={}){
   const parse=createParser();
   let records=new Map(),spills=new Map(),previous=[],projected=[],lastSettings='',active=false;
-  let opening=true;
+  let opening=true,filterTimes=new Map();
+
+  // One time input per rule group. An ordinary filter on a view has its
+  // own schedule, independent of the criteria used to build the view.
+  function refreshFilters(tables,settings,now,changed,openingInputs){
+    const next=new Map();
+    let updated=false;
+    function track(id,filter){
+      if(!filterUsesTime(filter))return;
+      const key=inputKey(id,JSON.stringify(filter));
+      const prior=filterTimes.get(id);
+      const saved=openingInputs?.[key]?.time;
+      let at=prior?.key===key&&!prior.resubmit?prior.at:null;
+      if(Number.isSafeInteger(saved)&&saved>=0&&saved<=now.getTime())at=new Date(saved);
+      if(!at||due('time',settings,at,now,!openingInputs&&changed))at=now;
+      next.set(id,{key,at});
+      if(!prior||prior.key!==key||prior.at!==at)updated=true;
+    }
+    for(const [s,t] of tables.entries()){
+      track(s+'!filter',t.filter);
+      track(s+'!view',t.derived?.filter);
+    }
+    if(next.size!==filterTimes.size)updated=true;
+    filterTimes=next;
+    return updated;
+  }
+  function tickDue(settings,now){
+    for(const {at} of filterTimes.values())if(due('time',settings,at,now,false))return true;
+    for(const rec of records.values()){
+      for(const [kind,v] of rec.volatile)if(due(kind,settings,v.at,now,false))return true;
+    }
+    return false;
+  }
   function snapshot(timeOnly=false){
     const out={};
+    for(const {key,at} of filterTimes.values())out[key]={time:at.getTime()};
     for(const rec of records.values()){
       if(!rec.volatile.size)continue;
       const entry={};
@@ -9286,20 +9334,30 @@ function createCalculator({clock=()=>new Date(),random=Math.random,savedInputs={
   // Keep view definitions in the workbook and materialize their rows only
   // in the calculation. A formula can reference a result on another tab.
   function calculate(state,options={}){
+    const now=clock();
+    if(options.tick&&!tickDue(state.settings,now))return projected;
+    const output=calculateViews(state,options,now);
+    // Display filters also run outside calculation (search, preview). Keep
+    // their scheduled time on the projection, never on a workbook sheet.
+    if(filterTimes.size)projected=output.map((t,s)=>{
+      const time=filterTimes.get(s+'!filter');
+      return time?{...t,filterTime:time.at}:t;
+    });
+    return projected;
+  }
+  function calculateViews(state,options,now){
     const tabs=state.tables;
-    if(!tabs.some(t=>t.derived))return calculateCells(state,options);
-    const before=projected;
+    if(!tabs.some(t=>t.derived))return calculateCells(state,options,now);
     let inputs=tabs.map((t,i)=>t.derived&&projected[i]?.derived?{...projected[i],...t,
       cells:projected[i].cells,rules:projected[i].rules,rows:projected[i].rows,cols:projected[i].cols}:t);
-    let output=calculateCells({...state,tables:inputs},options);
-    if(options.tick&&output===before)return output;
+    let output=calculateCells(state,options,now,inputs);
     const signature=t=>JSON.stringify([t.cells,t.rules,t.rows,t.cols,[...t.resultTypes||[]],t.pivotAxes]);
     for(let pass=0;pass<6;pass++){
       let changed=false;
       inputs=tabs.map((tab,i)=>{
         if(!tab.derived)return tab;
         let view;
-        try{view=buildView(tab,output.find(t=>t.name===tab.derived.source));}
+        try{view=buildView(tab,output.find(t=>t.name===tab.derived.source),filterTimes.get(i+'!view')?.at??now);}
         catch(error){view={...tab,cells:{A1:'#REF!'},rows:1,cols:1,viewError:error.message};}
         if(signature(inputs[i])!==signature(view))changed=true;
         return view;
@@ -9308,21 +9366,13 @@ function createCalculator({clock=()=>new Date(),random=Math.random,savedInputs={
         projected=output.map((t,i)=>tabs[i].derived?inputs[i]:t);
         return projected;
       }
-      output=calculateCells({...state,tables:inputs},{internal:true});
+      output=calculateCells(state,{internal:true},now,inputs);
     }
     const failed=inputs.map(t=>t.derived?{...t,cells:{A1:'#REF!'},rules:[],rows:1,cols:1,viewError:'Circular view dependency.'}:t);
-    return calculateCells({...state,tables:failed},{internal:true});
+    return calculateCells(state,{internal:true},now,failed);
   }
-  function calculateCells(state,{submit=null,tick=false,refreshImports=false,internal=false}={}){
-    const tables=state.tables,now=clock(),settings=state.settings||{};
-    if(tick){
-      let ready=false;
-      for(const rec of records.values()){
-        for(const [kind,v] of rec.volatile)if(due(kind,settings,v.at,now,false)){ready=true;break;}
-        if(ready)break;
-      }
-      if(!ready)return projected;
-    }
+  function calculateCells(state,{submit=null,tick=false,refreshImports=false,internal=false},now,tables=state.tables){
+    const settings=state.settings||{};
     const settingKey=JSON.stringify([settings.randRefresh,settings.timeRefresh]);
     const changes=[],dirty=new Set(),formulas=new Map(),titles=new Map();
     let reset=previous.length!==tables.length;
@@ -9350,8 +9400,12 @@ function createCalculator({clock=()=>new Date(),random=Math.random,savedInputs={
     previous.length=tables.length;
     active=formulas.size>0;
     for(const [id,rec] of records)if(!formulas.has(id)){clearImports(id);records.delete(id);dirty.add(id);changes.push(rec.loc);}
-    if(!active){if(remember&&dirty.size)remember({});projected=tables;spills.clear();lastSettings=settingKey;return projected;}
     const changed=!internal&&(changes.length>0||!!submit);
+    const filtersChanged=!internal&&refreshFilters(state.tables,settings,now,changed,openingInputs);
+    if(!active){
+      if(remember&&(dirty.size||filtersChanged))remember(snapshot(timeOnly));
+      projected=tables;spills.clear();lastSettings=settingKey;return projected;
+    }
     const pending=new Map();
     for(const [id,formula] of formulas){
       const old=records.get(id),force=id===submit||old?.source!==formula.source;
@@ -9374,7 +9428,6 @@ function createCalculator({clock=()=>new Date(),random=Math.random,savedInputs={
       pending.set(id,{...formula,volatile,history:old?.history||[]});
     }
     lastSettings=settingKey;
-    if(tick&&!dirty.size)return projected;
     for(const p of changes){
       const owner=spills.get(keyOf(p.s,addr(p.row,p.c)));
       if(owner)dirty.add(owner.id);
@@ -9580,7 +9633,7 @@ function createCalculator({clock=()=>new Date(),random=Math.random,savedInputs={
       if(pass===11)for(const id of missed)Object.assign(result.get(id),{value:new Error('#REF!'),detail:'Unstable circular spill'});
     }
     records=result;
-    if(remember&&dirty.size)remember(snapshot(timeOnly));
+    if(remember&&(dirty.size||filtersChanged))remember(snapshot(timeOnly));
     // Index inferred result formats separately so a column of date formulas
     // doesn't add thousands of rules for every grid cell to scan.
     projected=tables.map(t=>({...t,cells:{...t.cells},resultTypes:new Map()}));
@@ -9598,7 +9651,12 @@ function createCalculator({clock=()=>new Date(),random=Math.random,savedInputs={
     const id=keyOf(s,address);
     return records.get(spills.get(id)?.id||id);
   }
-  return {calculate,info,snapshot,hasFormulas:()=>active,table:s=>projected[s],anchor:(s,address)=>spills.get(keyOf(s,address))?.id.split('!')[1]};
+  function resubmitFilter(s,derived=false){
+    const time=filterTimes.get(s+(derived?'!view':'!filter'));
+    if(time)time.resubmit=true;
+  }
+  return {calculate,info,snapshot,resubmitFilter,hasFormulas:()=>active||filterTimes.size>0,
+    table:s=>projected[s],anchor:(s,address)=>spills.get(keyOf(s,address))?.id.split('!')[1]};
 }
 
 return {createCalculator};})();
@@ -13717,6 +13775,7 @@ function applyDataRules(kind,get,header){
     if(!group)delete sheet[kind];
     else{
       sheet[kind]=group;
+      if(kind==='filter')calculator.resubmitFilter(active);
       if(kind==='sort'&&!sheet.derived)applySort(active,group);
     }
   },render,true);
@@ -13751,6 +13810,7 @@ function setupView(kind,existing=false){
           renameSheet(active,tab.name);
           const old=state.tables[active];
           if(tab.derived.source!==old.derived.source||tab.derived.range!==old.derived.range){delete old.filter;delete old.sort;}
+          calculator.resubmitFilter(active,true);
           state.tables[active]={...old,...tab};anchor=end=initialCell;selectionAxis=null;
         }else{state.tables.push(tab);switchSheet(state.tables.length-1);}
         view='grid';
@@ -13905,11 +13965,15 @@ function browseFormulaSheet(index){
   activateSheet(index);
   render();
 }
-function renderContent(){let t=calculator.calculate(state)[active];
+function clampViewSelection(t){
   if(t.derived){
     const clamp=p=>[Math.min(t.rows,p[0]),Math.min(t.cols,p[1])];
     anchor=clamp(anchor);end=clamp(end);
   }
+}
+function renderContent(){
+  const t=calculator.calculate(state)[active];
+  clampViewSelection(t);
   if(view!=='grid'){$('#filter-tools').hidden=$('#sort-tools').hidden=true;}
   $('#derived-info').hidden=!t.derived||view!=='grid';
   pivotFilters($('#pivot-filters'),view==='grid'&&t.derived,sharing?.canStructure()??true,
@@ -14836,6 +14900,7 @@ function refreshClock(){
   const previous=calculator.table(active);
   const current=calculator.calculate(state,{tick:true})[active];
   if(current!==previous){
+    clampViewSelection(current);
     if(view==='grid')renderGrid(current);else renderPreview(current);
     filterRows();
   }
@@ -15397,9 +15462,10 @@ function filterRows(){
   const sheet=calculator.table(active)||table(),filter=sheet.filter;
   const header=filter?detectHeader(sheet):1;
   if(filter){
+    const now=sheet.filterTime??new Date();
     for(let r=1;r<=sheet.rows;r++){
       if(r<=header)activeMatches.add(r);
-      else if(!rowMatches(sheet,r,filter,1,sheet.cols,header))activeMatches.delete(r);
+      else if(!rowMatches(sheet,r,filter,1,sheet.cols,header,now))activeMatches.delete(r);
       else if(!terms.length)activeMatches.add(r);
     }
   }
